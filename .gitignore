@@ -1,0 +1,31 @@
+# Python environment
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Environment secrets
+.env*
+!.env.example
+
+# Local application data
+instance/
+
+# Local backups
+_backup*/
+*.backup
+
+# Editor and operating-system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Backup and local logs
+.gitignore.backup*
+*.bak
+*.bak*
+install-log.txt
