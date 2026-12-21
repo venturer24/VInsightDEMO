@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% block title %}Rekomendasi Promosi Otomatis - VInsight{% endblock %}
+{% from "_icons.html" import icon_check, icon_x, icon_eye %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3>Rekomendasi Promosi Otomatis</h3>
+  <a href="{{ url_for('analisis.promo_otomatis_index') }}" class="btn btn-outline-primary">Jalankan Analisis Baru</a>
+</div>
+<p class="text-muted small">
+  Rekomendasi diskon otomatis untuk produk yang penjualannya melambat, di luar rekomendasi bundling.
+</p>
+
+<div class="mb-3">
+  <a href="{{ url_for('rekomendasi.promo_produk_index') }}" class="btn btn-sm {{ 'btn-secondary' if not status_filter else 'btn-outline-secondary' }}">Semua</a>
+  <a href="{{ url_for('rekomendasi.promo_produk_index', status='pending') }}" class="btn btn-sm {{ 'btn-secondary' if status_filter == 'pending' else 'btn-outline-secondary' }}">Pending</a>
+  <a href="{{ url_for('rekomendasi.promo_produk_index', status='aktif') }}" class="btn btn-sm {{ 'btn-secondary' if status_filter == 'aktif' else 'btn-outline-secondary' }}">Aktif</a>
+  <a href="{{ url_for('rekomendasi.promo_produk_index', status='ditolak') }}" class="btn btn-sm {{ 'btn-secondary' if status_filter == 'ditolak' else 'btn-outline-secondary' }}">Ditolak</a>
+</div>
+
+<div class="card shadow-sm vi-table-wrap-desktop">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0 vi-table-aksi-sticky">
+      <thead class="table-light">
+        <tr>
+          <th>Produk</th>
+          <th>Alasan</th>
+          <th class="text-end">Penurunan Penjualan</th>
+          <th class="text-end">Diskon Diusulkan</th>
+          <th class="text-end">Harga Setelah Diskon</th>
+          <th>Status</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in daftar %}
+        <tr class="vi-stagger-row" style="--vi-delay: {{ (loop.index0 * 0.04)|round(2) if loop.index0 < 12 else 0.44 }}s">
+          <td>{{ r.produk.nama }}</td>
+          <td><span class="badge bg-warning text-dark">Lambat Laku</span></td>
+          <td class="text-end text-danger">-{{ "%.1f"|format(r.penurunan_persen) }}%</td>
+          <td class="text-end">{{ "%.1f"|format(r.diskon_persen_usulan) }}%</td>
+          <td class="text-end">
+            {{ r.harga_setelah_diskon|rp }}
+            <span class="text-muted text-decoration-line-through small">{{ r.produk.harga_jual|rp }}</span>
+          </td>
+          <td>
+            <span class="badge bg-{{ 'success' if r.status == 'aktif' else ('danger' if r.status == 'ditolak' else 'secondary') }}">
+              {{ r.status }}
+            </span>
+          </td>
+          <td class="text-end text-nowrap">
+            <span class="vi-aksi-baris">
+              <a href="{{ url_for('rekomendasi.promo_produk_detail', rekom_id=r.id) }}" class="vi-link-aksi">{{ icon_eye() }} Detail</a>
+              <form method="post" action="{{ url_for('rekomendasi.promo_produk_ubah_status', rekom_id=r.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="status" value="aktif">
+                <button type="submit" class="vi-link-aksi vi-link-sukses" {{ "disabled" if r.status == "aktif" else "" }}>{{ icon_check() }} Aktifkan</button>
+              </form>
+              <form method="post" action="{{ url_for('rekomendasi.promo_produk_ubah_status', rekom_id=r.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="status" value="ditolak">
+                <button type="submit" class="vi-link-aksi vi-link-bahaya" {{ "disabled" if r.status == "ditolak" else "" }}>{{ icon_x() }} Tolak</button>
+              </form>
+            </span>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="text-center text-muted py-4">Belum ada rekomendasi promosi. Jalankan analisis terlebih dahulu.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{# ---- Tampilan kartu untuk layar kecil (mobile) ---- #}
+<div class="vi-card-list">
+  {% for r in daftar %}
+  <div class="vi-card-item vi-stagger-row" style="--vi-delay: {{ (loop.index0 * 0.04)|round(2) if loop.index0 < 12 else 0.44 }}s">
+    <div class="vi-card-title">{{ r.produk.nama }}</div>
+    <div class="vi-card-row">
+      <span class="vi-card-label">Status</span>
+      <span class="vi-card-value">
+        <span class="badge bg-{{ 'success' if r.status == 'aktif' else ('danger' if r.status == 'ditolak' else 'secondary') }}">{{ r.status }}</span>
+      </span>
+    </div>
+    <div class="vi-card-row">
+      <span class="vi-card-label">Alasan</span>
+      <span class="vi-card-value"><span class="badge bg-warning text-dark">Lambat Laku</span></span>
+    </div>
+    <div class="vi-card-row">
+      <span class="vi-card-label">Penurunan Penjualan</span>
+      <span class="vi-card-value text-danger">-{{ "%.1f"|format(r.penurunan_persen) }}%</span>
+    </div>
+    <div class="vi-card-row">
+      <span class="vi-card-label">Diskon Diusulkan</span>
+      <span class="vi-card-value">{{ "%.1f"|format(r.diskon_persen_usulan) }}%</span>
+    </div>
+    <div class="vi-card-row">
+      <span class="vi-card-label">Harga Setelah Diskon</span>
+      <span class="vi-card-value">
+        {{ r.harga_setelah_diskon|rp }}
+        <span class="text-muted text-decoration-line-through small d-block">{{ r.produk.harga_jual|rp }}</span>
+      </span>
+    </div>
+    <div class="vi-card-actions">
+      <a href="{{ url_for('rekomendasi.promo_produk_detail', rekom_id=r.id) }}" class="vi-link-aksi">{{ icon_eye() }} Detail</a>
+      <form method="post" action="{{ url_for('rekomendasi.promo_produk_ubah_status', rekom_id=r.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="status" value="aktif">
+        <button type="submit" class="vi-link-aksi vi-link-sukses" {{ "disabled" if r.status == "aktif" else "" }}>{{ icon_check() }} Aktifkan</button>
+      </form>
+      <form method="post" action="{{ url_for('rekomendasi.promo_produk_ubah_status', rekom_id=r.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="status" value="ditolak">
+        <button type="submit" class="vi-link-aksi vi-link-bahaya" {{ "disabled" if r.status == "ditolak" else "" }}>{{ icon_x() }} Tolak</button>
+      </form>
+    </div>
+  </div>
+  {% else %}
+  <div class="card shadow-sm">
+    <div class="text-center text-muted py-4">Belum ada rekomendasi promosi. Jalankan analisis terlebih dahulu.</div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

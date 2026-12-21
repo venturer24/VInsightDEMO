@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Struk {{ transaksi.label_struk }} - {{ umkm.nama_usaha }}</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #e9ecef; font-family: "Courier New", Courier, monospace; color: #000; }
+    .bar {
+      display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; justify-content: center;
+      padding: .75rem; background: #fff; border-bottom: 1px solid #ccc;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    .bar button, .bar a {
+      font: inherit; font-size: .9rem; padding: .45rem .9rem; border: 1px solid #adb5bd; border-radius: 6px;
+      background: #fff; color: #212529; cursor: pointer; text-decoration: none;
+    }
+    .bar button.utama { background: #0d6efd; border-color: #0d6efd; color: #fff; }
+    .bar button.aktif { background: #212529; border-color: #212529; color: #fff; }
+    .kertas { margin: 1rem auto; padding: 4mm 3mm; background: #fff; width: 58mm; font-size: 11px; line-height: 1.35; }
+    body.w80 .kertas { width: 80mm; font-size: 12px; }
+    .tengah { text-align: center; }
+    .eco-receipt { text-align: center; margin-top: 9px; padding-top: 7px; border-top: 1px dashed #000; }
+    .eco-label { font-weight: 700; font-size: .95em; }
+    .eco-qrcode { width: 176px; height: 176px; margin: 10px auto 7px; padding: 10px; background: #fff; border: 2px solid #000; border-radius: 6px; }
+    .eco-qrcode img, .eco-qrcode canvas { width: 156px !important; height: 156px !important; image-rendering: pixelated; display: block; }
+    .eco-url { font-size: 8px; word-break: break-all; line-height: 1.1; }
+    .tebal { font-weight: 700; }
+    .nama-usaha { font-size: 1.25em; font-weight: 700; text-transform: uppercase; word-break: break-word; }
+    .garis { border: 0; border-top: 1px dashed #000; margin: 5px 0; }
+    .baris { display: flex; justify-content: space-between; gap: 6px; }
+    .baris > span:last-child { text-align: right; white-space: nowrap; }
+    .item-nama { word-break: break-word; }
+    .total { font-size: 1.2em; font-weight: 700; }
+    body.embed { background: transparent; }
+    body.embed .bar { display: none; }
+    body.embed .kertas { margin: 0 auto; }
+    @media print {
+      body { background: #fff; }
+      .bar { display: none; }
+      .kertas { margin: 0; box-shadow: none; }
+    }
+  </style>
+  <style id="ukuran-halaman"></style>
+</head>
+<body class="w58{% if embed %} embed{% endif %}">
+  <div class="bar">
+    <button type="button" class="utama" id="btn-cetak">Cetak</button>
+    <button type="button" data-lebar="58" class="btn-lebar">58 mm</button>
+    <button type="button" data-lebar="80" class="btn-lebar">80 mm</button>
+    <a href="{{ url_for('kasir.index') }}">Kembali ke Kasir</a>
+  </div>
+
+  {% include "_struk_isi.html" %}
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+(function () {
+  var RECEIPT_URL = {{ receipt_url|default("", true)|tojson }};
+  var qr = document.getElementById("eco-qrcode");
+  if (qr && window.QRCode) {
+    new QRCode(qr, { text: RECEIPT_URL, width: 156, height: 156, correctLevel: QRCode.CorrectLevel.M });
+  }
+
+  var KUNCI = "vi_struk_lebar";
+  var OTOMATIS = {{ otomatis_cetak|default(false, true)|tojson }};
+  function terapkan(lebar) {
+    document.body.classList.remove("w58", "w80");
+    document.body.classList.add("w" + lebar);
+    document.getElementById("ukuran-halaman").textContent =
+      "@page { size: " + lebar + "mm auto; margin: 0; }";
+    document.querySelectorAll(".btn-lebar").forEach(function (b) {
+      b.classList.toggle("aktif", b.dataset.lebar === String(lebar));
+    });
+    try { localStorage.setItem(KUNCI, lebar); } catch (e) {}
+  }
+  var simpan = "58";
+  try { simpan = localStorage.getItem(KUNCI) === "80" ? "80" : "58"; } catch (e) {}
+  terapkan(simpan);
+  document.querySelectorAll(".btn-lebar").forEach(function (b) {
+    b.addEventListener("click", function () { terapkan(b.dataset.lebar); });
+  });
+  document.getElementById("btn-cetak").addEventListener("click", function () { window.print(); });
+  if (OTOMATIS) { setTimeout(function () { window.print(); }, 300); }
+})();
+</script>
+</body>
+</html>

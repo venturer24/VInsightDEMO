@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+{% block title %}Analisis Bundling - VInsight{% endblock %}
+{% block content %}
+<h3 class="mb-1">Analisis Bundling</h3>
+<p class="text-muted mb-3">Temukan produk yang sering dibeli bersama, lengkap dengan usulan harga paketnya.</p>
+
+{% if sisa_kuota_analisis is not none %}
+<div class="small text-muted mb-3">
+  Sisa kuota analisis bundling bulan ini (paket Free): <strong>{{ sisa_kuota_analisis }}</strong>.
+  <a href="{{ url_for('paket.index') }}" class="vi-link-aksi">Upgrade ke Pro</a> untuk tanpa batas.
+</div>
+{% endif %}
+
+<div class="vi-steps mb-4">
+  <span class="vi-step {{ 'is-done' if kesiapan.siap else 'is-active' }}"><span class="vi-step-num">{% if kesiapan.siap %}<i class="bi bi-check-lg"></i>{% else %}1{% endif %}</span><span class="vi-step-label">Periksa data</span></span>
+  <span class="vi-step-line {{ 'is-filled' if kesiapan.siap else '' }}"></span>
+  <span class="vi-step {{ 'is-active' if kesiapan.siap else '' }}"><span class="vi-step-num">2</span><span class="vi-step-label">Atur</span></span>
+  <span class="vi-step-line"></span>
+  <span class="vi-step"><span class="vi-step-num">3</span><span class="vi-step-label">Hasil</span></span>
+</div>
+
+{# --- Panel Kesiapan Data ------------------------------------------------ #}
+<div class="card shadow-sm mb-3 {{ 'border-success' if kesiapan.siap else 'border-warning' }}">
+  <div class="card-body">
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+      <h6 class="mb-2">Kesiapan Data</h6>
+      <span class="badge {{ 'bg-success' if kesiapan.siap else 'bg-warning' }}">
+        {{ 'Siap' if kesiapan.siap else 'Data belum cukup' }}
+      </span>
+    </div>
+    <ul class="mb-0 small ps-3">
+      <li>
+        Total transaksi tercatat: <strong>{{ kesiapan.total_transaksi }}</strong>
+        {% if kesiapan.tanggal_awal and kesiapan.tanggal_akhir %}
+          (periode {{ kesiapan.tanggal_awal.strftime("%d-%m-%Y") }} &ndash; {{ kesiapan.tanggal_akhir.strftime("%d-%m-%Y") }})
+        {% endif %}
+      </li>
+      <li>
+        Transaksi berisi 2 produk atau lebih (syarat bundling):
+        <strong>{{ kesiapan.jumlah_multi }}</strong> dari minimal {{ kesiapan.minimal_multi }} yang dibutuhkan
+      </li>
+    </ul>
+    {% if not kesiapan.siap %}
+    <div class="mt-2 small text-warning-emphasis">
+      Baru ada {{ kesiapan.jumlah_multi }} transaksi berisi 2 produk atau lebih, minimal dibutuhkan {{ kesiapan.minimal_multi }}.
+      <a href="{{ url_for('kasir.index') }}" class="vi-link-aksi">Input via Kasir Cepat</a>
+      &middot;
+      <a href="{{ url_for('import_data.index') }}" class="vi-link-aksi">Import Transaksi</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+{% if kosong == 'pola' %}
+<div class="card shadow-sm mb-3 border-warning">
+  <div class="card-body">
+    <h6 class="mb-1">Tidak ada pasangan produk yang ditemukan</h6>
+    <p class="small text-muted mb-2">
+      Tidak ditemukan produk yang sering dibeli bersama dengan sensitivitas yang dipilih.
+      Coba dengan sensitivitas yang lebih longgar, supaya lebih banyak pola yang tertangkap.
+    </p>
+    <form method="post" action="{{ url_for('analisis.jalankan') }}" class="d-inline">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="min_support_persen" value="{{ (sensitivitas_preset['longgar']['support'] * 100)|round(1) }}">
+      <input type="hidden" name="min_confidence_persen" value="{{ (sensitivitas_preset['longgar']['confidence'] * 100)|round(1) }}">
+      <button type="submit" class="btn btn-sm btn-accent" data-loading="Menganalisis..."
+              {{ 'disabled' if (sisa_kuota_analisis is not none and sisa_kuota_analisis <= 0) else '' }}>
+        Coba Sensitivitas Longgar
+      </button>
+    </form>
+  </div>
+</div>
+{% endif %}
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h6 class="mb-3">Atur Analisis</h6>
+        <form method="post" action="{{ url_for('analisis.jalankan') }}" id="form-analisis-bundling">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="mb-3">
+            <label class="form-label d-block">Ukuran Bundle</label>
+            <div class="btn-group w-100" role="group">
+              {% for n in pilihan_ukuran_bundle %}
+              <input type="radio" class="btn-check" name="ukuran_bundle_maks" id="ukuran-{{ n }}"
+                     value="{{ n }}" {{ 'checked' if n == default_ukuran_bundle_maks else '' }}>
+              <label class="btn btn-outline-primary" for="ukuran-{{ n }}">
+                {{ '2 Produk' if n == 2 else '2–' ~ n ~ ' Produk' }}{{ '' if n == default_ukuran_bundle_maks else '' }}
+              </label>
+              {% endfor %}
+            </div>
+
+          </div>
+
+          <a class="small vi-link-aksi d-inline-block mb-2" data-bs-toggle="collapse" href="#pengaturanLanjutanBundling" role="button">
+            Atur sensitivitas
+          </a>
+          <div class="collapse mb-2" id="pengaturanLanjutanBundling">
+            <div class="row border rounded p-2 mx-0">
+              <div class="col-md-6 mb-2">
+                <label class="form-label small mb-1">Sering dibeli bersama (support) minimal</label>
+                <div class="input-group input-group-sm">
+                  <input type="number" step="0.1" min="1" max="100" name="min_support_persen" id="input-support-persen"
+                         class="form-control" value="{{ (sensitivitas_preset[sensitivitas_default]['support'] * 100)|round(1) }}">
+                  <span class="input-group-text">%</span>
+                </div>
+                <div class="form-text">Persentase transaksi yang mengandung pasangan produk ini.</div>
+              </div>
+              <div class="col-md-6 mb-2">
+                <label class="form-label small mb-1">Peluang ikut dibeli (confidence) minimal</label>
+                <div class="input-group input-group-sm">
+                  <input type="number" step="0.1" min="1" max="100" name="min_confidence_persen" id="input-confidence-persen"
+                         class="form-control" value="{{ (sensitivitas_preset[sensitivitas_default]['confidence'] * 100)|round(1) }}">
+                  <span class="input-group-text">%</span>
+                </div>
+                <div class="form-text">Peluang produk B ikut dibeli kalau produk A dibeli.</div>
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary" data-loading="Menganalisis..."
+                  {{ 'disabled' if (not kesiapan.siap or (sisa_kuota_analisis is not none and sisa_kuota_analisis <= 0)) else '' }}>
+            <i class="bi bi-play-fill"></i> Jalankan Analisis
+          </button>
+          {% if sisa_kuota_analisis is not none and sisa_kuota_analisis <= 0 %}
+          <div class="form-text text-danger">
+            Kuota analisis bulan ini sudah habis. Upgrade ke Pro untuk melanjutkan.
+          </div>
+          {% endif %}
+
+        </form>
+      </div>
+    </div>
+
+    {% if ringkasan_terakhir %}
+    <div class="small text-muted mt-2">
+      Analisis terakhir: {{ ringkasan_terakhir.waktu.strftime("%d %b %Y, %H:%M") }},
+      {{ ringkasan_terakhir.total }} rekomendasi, {{ ringkasan_terakhir.pending }} belum ditinjau.
+      <a href="{{ url_for('rekomendasi.index') }}" class="vi-link-aksi">Lihat rekomendasi</a>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="col-lg-5">
+    <div class="card shadow-sm vi-card-tip">
+      <div class="card-body">
+        <h6 class="mb-2"><i class="bi bi-lightbulb"></i> Cara membaca hasil</h6>
+        <p class="small text-muted mb-0">
+          Setiap kartu menunjukkan produk yang sering dibeli bersama, seberapa kuat hubungannya
+          (Kuat/Sedang/Lemah), dan usulan harga paket yang tetap menjaga margin minimum toko Anda.
+          Anda bisa langsung mengaktifkan atau menolak usulan dari kartunya.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+{# --- Overlay status saat analisis berjalan (skeleton kartu hasil) ------- #}
+<div id="overlay-analisis" class="position-fixed top-0 start-0 w-100 h-100 d-none"
+     style="background: rgba(15,39,66,0.9); z-index: 2000; overflow-y: auto;">
+  <div class="container py-5">
+    <div class="text-white text-center mb-4">
+      <div class="spinner-border spinner-border-sm mb-2" role="status"></div>
+      <div>Menganalisis {{ kesiapan.total_transaksi }} transaksi...</div>
+    </div>
+    <div class="row g-3">
+      {% for _ in range(2) %}
+      <div class="col-md-6">
+        <div class="vi-skel-card">
+          <div class="d-flex justify-content-between mb-3">
+            <div class="vi-skel" style="width: 60%; height: 1.1rem;"></div>
+            <div class="vi-skel" style="width: 20%; height: 1.1rem; border-radius: 999px;"></div>
+          </div>
+          <div class="vi-skel mb-2" style="width: 100%; height: 0.8rem;"></div>
+          <div class="vi-skel mb-3" style="width: 80%; height: 0.8rem;"></div>
+          <div class="vi-skel mb-3" style="width: 100%; height: 3.2rem;"></div>
+          <div class="d-flex gap-2">
+            <div class="vi-skel" style="width: 30%; height: 1.8rem; border-radius: 999px;"></div>
+            <div class="vi-skel" style="width: 30%; height: 1.8rem; border-radius: 999px;"></div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    var form = document.getElementById('form-analisis-bundling');
+    var overlay = document.getElementById('overlay-analisis');
+    if (form && overlay) {
+      form.addEventListener('submit', function () {
+        overlay.classList.remove('d-none');
+      });
+    }
+  })();
+</script>
+{% endblock %}

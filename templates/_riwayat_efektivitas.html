@@ -1,0 +1,177 @@
+{# Riwayat Efektivitas Promo (dipakai bersama oleh dua halaman detail). Variabel
+yang wajib ada saat di-include: mode : 'bundling' (rekomendasi_detail) atau
+'produk' (rekomendasi_promo_detail) riwayat_list, hari_ini, cek_harga,
+harga_badge, harga_label (dari view) Tampil sebagai tabel di layar >= md, dan
+sebagai kartu di layar kecil. #} {% macro nilai(x, rupiah=False) -%} {%- if x is
+none -%}-{%- elif rupiah -%}{{ x|rp }}{%- else -%}{{ x }}{%- endif -%} {%-
+endmacro %} {% macro perubahan(delta) -%} {%- if delta is none -%}
+<span class="text-muted">Belum ada data</span>
+{%- elif delta > 0 -%}
+<strong class="text-success">Naik {{ "%.1f"|format(delta) }}%</strong>
+{%- elif delta < 0 -%}
+<strong class="text-danger">Turun {{ "%.1f"|format(delta|abs) }}%</strong>
+{%- else -%}
+<span class="text-muted">Tidak berubah</span>
+{%- endif -%} {%- endmacro %} {% macro frasa(label, delta) -%} {%- if delta is
+not none -%} {{ label }} {{ 'naik' if delta > 0 else ('turun' if delta < 0 else
+'tidak berubah') }} {%- if delta != 0 %} {{ "%.1f"|format(delta|abs) }}%{% endif
+-%} {%- endif -%} {%- endmacro %} {% macro badge_harga(r) -%} {%- set ch =
+cek_harga[r.id] -%} {%- if ch and ch.status != 'aman' -%}
+<div class="mt-1">
+  <span
+    class="badge bg-{{ harga_badge[ch.status] }}"
+    title="Margin {{ '%.1f'|format(ch.margin_persen) if ch.margin_persen is not none else '-' }}% (minimum usaha {{ '%.1f'|format(ch.margin_minimum) }}%). Harga minimum aman: {{ ch.harga_minimum|rp if ch.harga_minimum else '-' }}"
+    >{{ harga_label[ch.status] }}</span
+  >
+</div>
+{%- endif -%} {%- endmacro %} {% macro badge_berjalan(r) -%} {%- if
+r.periode_selesai >= hari_ini -%}
+<div class="mt-1">
+  <span
+    class="badge bg-warning text-dark"
+    title="Data 'setelah' otomatis diperbarui tiap halaman ini dibuka"
+    >Sedang berjalan</span
+  >
+</div>
+{%- endif -%} {%- endmacro %} {% macro tombol_aksi(r) -%} {%- if mode ==
+'produk' -%} {%- set url_ulang = url_for('promo.produk_hitung_ulang',
+riwayat_id=r.id) -%} {%- set url_hapus = url_for('promo.produk_hapus',
+riwayat_id=r.id) -%} {%- else -%} {%- set url_ulang =
+url_for('promo.hitung_ulang', riwayat_id=r.id) -%} {%- set url_hapus =
+url_for('promo.hapus', riwayat_id=r.id) -%} {%- endif -%}
+<div class="d-flex gap-1 flex-wrap">
+  <form method="post" action="{{ url_ulang }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+    <button
+      type="submit"
+      class="btn btn-sm btn-outline-secondary text-nowrap"
+      title="Hitung ulang hasil promo dari data transaksi terbaru"
+    >
+      <i class="bi bi-arrow-repeat"></i> Hitung Ulang
+    </button>
+  </form>
+  <button
+    type="button"
+    class="btn btn-sm btn-outline-danger js-hapus"
+    title="Hapus catatan ini"
+    data-action="{{ url_hapus }}"
+    data-judul="Hapus riwayat efektivitas promo"
+    data-pesan="Catatan hasil promo periode {{ r.periode_mulai.strftime('%d-%m-%Y') }} sampai {{ r.periode_selesai.strftime('%d-%m-%Y') }} akan dihapus. Setelah dihapus, catatan ini tidak bisa dikembalikan."
+  >
+    <i class="bi bi-trash"></i> Hapus
+  </button>
+</div>
+{%- endmacro %} {% set metrik = [('Transaksi', 'transaksi', False)] + ([('Qty
+Terjual', 'qty', False)] if mode == 'produk' else []) + [('Omzet', 'omzet',
+True), ('Profit', 'profit', True)] %}
+
+<h5 class="mb-3">Riwayat Efektivitas Promo</h5>
+{% if riwayat_list %} {# ---- Ringkasan promo terbaru dalam satu kalimat ---- #}
+{% set r0 = riwayat_list[0] %} {% set bagian = [] %} {% for judul, kunci, _rp in
+metrik %} {% set t = frasa(judul|lower, r0['kenaikan_' ~ kunci ~ '_persen']) |
+trim %} {% if t %}{% set _ = bagian.append(t) %}{% endif %} {% endfor %} {% if
+bagian %}
+<div class="alert alert-light border small mb-3">
+  <strong>Promo terbaru</strong>
+  ({{ r0.periode_mulai.strftime("%d-%m-%Y") }} &ndash; {{
+  r0.periode_selesai.strftime("%d-%m-%Y") }}): {{ bagian|join(', ') }} dibanding
+  periode sebelum promo.
+</div>
+{% endif %} {# ---- Tabel (layar medium ke atas) ---- #}
+<div class="card shadow-sm d-none d-md-block">
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Periode</th>
+          <th class="text-end">Harga Promo</th>
+          {% for judul, kunci, _rp in metrik %}
+          <th class="text-end">{{ judul }}</th>
+          {% endfor %}
+          <th>Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in riwayat_list %}
+        <tr
+          class="{{ 'vi-row-updated' if request.args.get('updated') == r.id|string else '' }}"
+        >
+          <td class="text-nowrap">
+            {{ r.periode_mulai.strftime("%d-%m-%Y") }} &ndash; {{
+            r.periode_selesai.strftime("%d-%m-%Y") }} {{ badge_berjalan(r) }}
+          </td>
+          <td class="text-end text-nowrap">
+            {% if r.harga_promo is not none %}{{ r.harga_promo|rp }}{{
+            badge_harga(r) }}{% else %}-{% endif %}
+          </td>
+          {% for judul, kunci, rupiah in metrik %}
+          <td class="text-end text-nowrap">
+            <div class="small text-muted">
+              {{ nilai(r[kunci ~ '_before'], rupiah) }} &rarr; {{ nilai(r[kunci
+              ~ '_after'], rupiah) }}
+            </div>
+            <div>{{ perubahan(r['kenaikan_' ~ kunci ~ '_persen']) }}</div>
+          </td>
+          {% endfor %}
+          <td>{{ tombol_aksi(r) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{# ---- Kartu (layar kecil / HP) ---- #}
+<div class="d-md-none">
+  {% for r in riwayat_list %}
+  <div
+    class="card shadow-sm mb-3 {{ 'vi-row-updated' if request.args.get('updated') == r.id|string else '' }}"
+  >
+    <div class="card-body">
+      <div class="fw-semibold">
+        {{ r.periode_mulai.strftime("%d-%m-%Y") }} &ndash; {{
+        r.periode_selesai.strftime("%d-%m-%Y") }}
+      </div>
+      {{ badge_berjalan(r) }}
+      <div class="small text-muted mt-2">Harga promo</div>
+      <div>
+        {% if r.harga_promo is not none %}{{ r.harga_promo|rp }}{{
+        badge_harga(r) }}{% else %}-{% endif %}
+      </div>
+      <hr class="my-3" />
+      {% for judul, kunci, rupiah in metrik %}
+      <div
+        class="d-flex justify-content-between align-items-start gap-3 {{ '' if loop.last else 'mb-3' }}"
+      >
+        <div>
+          <div>{{ judul }}</div>
+          <div class="small text-muted">
+            {{ nilai(r[kunci ~ '_before'], rupiah) }} &rarr; {{ nilai(r[kunci ~
+            '_after'], rupiah) }}
+          </div>
+        </div>
+        <div class="text-end">
+          {{ perubahan(r['kenaikan_' ~ kunci ~ '_persen']) }}
+        </div>
+      </div>
+      {% endfor %}
+      <hr class="my-3" />
+      {{ tombol_aksi(r) }}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<p class="small text-muted mt-2">
+  <span class="text-success fw-semibold">Hijau</span> = naik,
+  <span class="text-danger fw-semibold">merah</span> = turun, abu-abu = belum
+  ada data. {% if mode == 'produk' %} <strong>Transaksi</strong> = jumlah
+  transaksi yang memuat produk ini. {% else %} <strong>Transaksi</strong> =
+  jumlah transaksi yang memuat semua produk dalam paket.
+  <strong>Omzet &amp; profit</strong> mencakup seluruh penjualan produk-produk
+  tersebut, termasuk yang dibeli satuan. {% endif %} Perubahan sebelum/sesudah
+  adalah perbandingan, bukan bukti bahwa promo penyebabnya.
+</p>
+{% else %}
+<p class="text-muted">Belum ada riwayat promo untuk rekomendasi ini.</p>
+{% endif %}

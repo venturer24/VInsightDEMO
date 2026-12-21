@@ -1,0 +1,246 @@
+{% extends "base.html" %} {% block title %}Detail Rekomendasi - VInsight{%
+endblock %} {% block content %}
+<h3 class="mb-4">Detail Rekomendasi Bundling</h3>
+
+<div class="card shadow-sm mb-4">
+  <div class="card-body">
+    <h5 class="mb-3">{{ rekom.nama_gabungan }}</h5>
+
+    <div class="vi-stat-row mb-3">
+      <div class="vi-stat">
+        <div class="vi-stat-val">{{ "%.1f"|format(rekom.support * 100) }}%</div>
+        <div class="vi-stat-lbl">
+          Support
+          <i
+            class="bi bi-info-circle"
+            style="cursor: help"
+            data-bs-toggle="tooltip"
+            data-bs-placement="top"
+            title="Seberapa sering kedua produk dibeli bersamaan dalam semua transaksi."
+          ></i>
+        </div>
+      </div>
+      <div class="vi-stat">
+        <div class="vi-stat-val">
+          {{ "%.1f"|format(rekom.confidence * 100) }}%
+        </div>
+        <div class="vi-stat-lbl">
+          Confidence
+          <i
+            class="bi bi-info-circle"
+            style="cursor: help"
+            data-bs-toggle="tooltip"
+            data-bs-placement="top"
+            title="Kemungkinan produk B ikut dibeli saat produk A dibeli."
+          ></i>
+        </div>
+      </div>
+      <div class="vi-stat">
+        <div class="vi-stat-val">{{ "%.2f"|format(rekom.lift) }}</div>
+        <div class="vi-stat-lbl">
+          Lift
+          <i
+            class="bi bi-info-circle"
+            style="cursor: help"
+            data-bs-toggle="tooltip"
+            data-bs-placement="top"
+            title="Seberapa kuat hubungan pembelian kedua produk. Di atas 1 berarti hubungannya lebih kuat."
+          ></i>
+        </div>
+      </div>
+    </div>
+
+    <div class="vi-card-row">
+      <span class="vi-card-label">Harga Bundle Diusulkan</span>
+      <span class="vi-card-value">{{ rekom.harga_bundle|rp }}</span>
+    </div>
+    <div class="border rounded p-3 my-3">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <strong>Apakah paket hemat ini untung?</strong>
+        <span class="badge bg-{{ profit_badge[profit.status] }}">{{ profit_label[profit.status] }}</span>
+      </div>
+      {% if profit.status == 'rugi' %}
+      <p class="small mb-1">Harga paket lebih rendah dari modal, jadi setiap paket yang terjual akan rugi.</p>
+      {% elif profit.diskon_rp == 0 %}
+      <p class="small mb-1">Paket ini dijual tanpa potongan harga, jadi untung per paket tidak berkurang.</p>
+      {% else %}
+      {% set harga_normal = (rekom.harga_bundle|float) + (profit.diskon_rp|float) %}
+      {% set modal = (rekom.harga_bundle|float) - (profit.margin_bundle_unit|float) %}
+      <p class="small mb-2">
+        Paket ini dijual <strong>{{ profit.diskon_rp|rp }} lebih murah</strong>, jadi untung tiap paket turun dari
+        <strong>{{ profit.margin_normal_unit|rp }}</strong> menjadi <strong>{{ profit.margin_bundle_unit|rp }}</strong>.
+      </p>
+      <div class="table-responsive mb-2">
+        <table class="table table-sm small mb-0 align-middle">
+          <thead>
+            <tr class="text-muted">
+              <th></th>
+              <th class="text-end">Beli satuan (normal)</th>
+              <th class="text-end">Beli paket</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Harga jual</td>
+              <td class="text-end">{{ harga_normal|rp }}</td>
+              <td class="text-end">{{ rekom.harga_bundle|rp }}</td>
+            </tr>
+            <tr>
+              <td>Modal</td>
+              <td class="text-end">&minus; {{ modal|rp }}</td>
+              <td class="text-end">&minus; {{ modal|rp }}</td>
+            </tr>
+            <tr class="fw-semibold">
+              <td>Untung per paket</td>
+              <td class="text-end">{{ profit.margin_normal_unit|rp }}</td>
+              <td class="text-end">{{ profit.margin_bundle_unit|rp }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      {% if profit.n_bersama == 0 %}
+      <p class="small mb-2">Belum ada pembeli yang membeli produk-produk ini bersamaan, jadi tidak ada untung yang berkurang. Setiap pembeli paket ini menambah untung.</p>
+      {% else %}
+      <p class="small mb-2">
+        Sudah ada <strong>{{ profit.n_bersama }} pembeli</strong> yang biasa membeli produk-produk ini bersamaan.
+        Kalau mereka beralih ke paket ini, untung Anda berkurang sampai <strong>{{ profit.profit_hilang_maks|rp }}</strong>.
+      </p>
+      <p class="small mb-1">
+        Supaya tidak rugi, paket ini perlu menambah pembeli untuk menutup {{ profit.profit_hilang_maks|rp }} yang hilang.
+        Berapa banyak yang dibutuhkan bergantung pada siapa tambahan pembelinya:
+      </p>
+      <ul class="small mb-2">
+        <li>
+          <strong>Pembeli baru</strong> (sebelumnya tidak membeli apa pun dari paket ini):
+          minimal <strong>{{ profit.transaksi_tambahan_impas }}</strong>
+          ({{ "%.0f"|format(profit.kenaikan_impas_persen) }}% dari yang sudah ada),
+          karena tiap pembeli baru menambah untung {{ profit.margin_bundle_unit|rp }}.
+        </li>
+        {% if profit.impas_tambah_mungkin is not none %}
+        <li>
+          <strong>Pembeli lama yang menambah {{ rekom.produk_list[-1].nama }}</strong>
+          (sebelumnya hanya membeli sebagian isi paket):
+          {% if profit.impas_tambah_mungkin %}
+          minimal <strong>{{ profit.transaksi_tambahan_impas_tambah }}</strong>
+          ({{ "%.0f"|format(profit.kenaikan_impas_tambah_persen) }}% dari yang sudah ada),
+          karena tiap pembeli seperti ini hanya menambah untung {{ profit.margin_tambahan_bersih_unit|rp }}
+          (untung {{ rekom.produk_list[-1].nama }} setelah dipotong diskon paket).
+          {% else %}
+          <strong>tidak pernah menutup kerugian</strong>, karena untung {{ rekom.produk_list[-1].nama }}
+          lebih kecil dari diskon paket.
+          {% endif %}
+        </li>
+        {% endif %}
+      </ul>
+      <p class="small mb-2">
+        Kenyataannya biasanya campuran keduanya, jadi kebutuhan sebenarnya ada di antara kedua angka.
+        Jika pembeli paket kebanyakan adalah pelanggan lama, pakai angka yang lebih besar sebagai patokan.
+      </p>
+      {% endif %}
+      {% endif %}
+      {% if profit.status != 'rugi' %}
+      <div class="small text-muted">
+        Kami tidak bisa memastikan berapa pembeli baru yang datang. Coba jalankan promonya, lalu lihat hasilnya di Riwayat Promo.
+      </div>
+      {% endif %}
+    </div>
+    <div class="vi-card-row">
+      <span class="vi-card-label">Status</span>
+      <span class="vi-card-value">
+        <span
+          class="badge bg-{{ 'success' if rekom.status == 'aktif' else ('danger' if rekom.status == 'ditolak' else 'secondary') }}"
+        >
+          {{ rekom.status }}
+        </span>
+      </span>
+    </div>
+  </div>
+</div>
+
+{% if rekom.status == "aktif" %}
+<div class="card shadow-sm mb-4">
+  <div class="card-header">Catat Efektivitas Promo Baru</div>
+  <div class="card-body">
+    <p class="text-muted small">
+      Sistem akan otomatis membandingkan jumlah transaksi, omzet &amp; profit
+      produk-produk dalam paket ini, antara periode promo dan periode sebelum
+      promo (dengan panjang hari yang sama).
+    </p>
+    <form
+      method="post"
+      action="{{ url_for('promo.tambah', rekom_id=rekom.id) }}"
+    >
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="row">
+        <div class="col-md-6 mb-3">
+          <label class="form-label">Periode Mulai Promo</label>
+          <input
+            type="date"
+            name="periode_mulai"
+            class="form-control"
+            required
+          />
+        </div>
+        <div class="col-md-6 mb-3">
+          <label class="form-label">Periode Selesai Promo</label>
+          <input
+            type="date"
+            name="periode_selesai"
+            class="form-control"
+            required
+          />
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-md-6 mb-3">
+          <label class="form-label">Harga Promo yang Dipakai (Rp)</label>
+          <input
+            type="number"
+            name="harga_promo"
+            class="form-control"
+            min="0"
+            step="100"
+            {% if harga_usulan %}value="{{ harga_usulan|int }}"{% endif %}
+          />
+          <div class="form-text">
+            Sudah terisi harga usulan sistem. Ubah bila di lapangan Anda memakai
+            harga lain, atau kosongkan bila tidak ingin dicatat. Sistem akan
+            memperingatkan jika harganya di bawah modal atau margin minimum.
+          </div>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary">
+        <i class="bi bi-calculator"></i> Simpan &amp; Hitung
+      </button>
+    </form>
+  </div>
+</div>
+{% else %}
+<div class="alert alert-secondary">
+  Aktifkan rekomendasi ini dulu (status "aktif") dari halaman Rekomendasi untuk
+  bisa mencatat efektivitas promonya.
+</div>
+{% endif %}
+
+{% with mode='bundling' %}{% include "_riwayat_efektivitas.html" %}{% endwith %}
+
+<a
+  href="{{ url_for('rekomendasi.index') }}"
+  class="btn btn-outline-secondary mt-3"
+  >Kembali ke Daftar Rekomendasi</a
+>
+
+<script>
+  // Lepas highlight baris yang baru diperbarui setelah beberapa saat,
+  // supaya transisinya terasa "settle" bukan diam menyala selamanya.
+  (function () {
+    var baris = document.querySelectorAll(".vi-row-updated");
+    if (!baris.length) return;
+    setTimeout(function () {
+      baris.forEach(function (el) {
+        el.classList.add("vi-settled");
+      });
+    }, 1500);
+  })();
+</script>
+{% endblock %}

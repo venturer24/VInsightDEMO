@@ -1,0 +1,32 @@
+<div class="kertas" id="kertas">
+  <div class="tengah nama-usaha">{{ umkm.nama_usaha }}</div>
+  <hr class="garis">
+  <div class="baris"><span>No</span><span>{{ transaksi.label_struk }}</span></div>
+  <div class="baris"><span>Tanggal</span><span>{{ transaksi.tanggal.strftime("%d-%m-%Y") }}{% if jam %} {{ jam }}{% endif %}</span></div>
+  <hr class="garis">
+
+  {% for item in transaksi.items %}
+  <div class="item-nama">{{ item.produk.nama }}</div>
+  <div class="baris">
+    <span>{{ item.qty }} x {{ item.harga_satuan|rp }}</span>
+    <span>{{ item.subtotal|rp }}</span>
+  </div>
+  {% endfor %}
+
+  <hr class="garis">
+  {% if transaksi.total_hemat and transaksi.total_hemat > 0 %}
+  <div class="baris"><span>Anda hemat</span><span>{{ transaksi.total_hemat|rp }}</span></div>
+  {% endif %}
+  <div class="baris total"><span>TOTAL</span><span>{{ transaksi.total|rp }}</span></div>
+  {% if transaksi.uang_diterima is not none %}
+  <div class="baris"><span>Tunai</span><span>{{ transaksi.uang_diterima|rp }}</span></div>
+  <div class="baris tebal"><span>Kembali</span><span>{{ transaksi.kembalian|rp }}</span></div>
+  {% endif %}
+  <hr class="garis">
+  <div class="tengah">Terima kasih<br>Selamat datang kembali</div>
+  <div class="eco-receipt">
+    <div class="eco-label">STRUK DIGITAL</div>
+    <div id="eco-qrcode" class="eco-qrcode"></div>
+    <div class="eco-url">Scan untuk melihat struk</div>
+  </div>
+</div>

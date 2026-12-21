@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}Riwayat Promo - VInsight{% endblock %}
+{% from "_icons.html" import icon_eye %}
+{% block content %}
+<h3 class="mb-3">Riwayat Efektivitas Promo</h3>
+<p class="text-muted small">
+  Gabungan riwayat semua promo yang pernah dicatat, baik dari rekomendasi bundling maupun rekomendasi promosi produk.
+</p>
+
+<div class="mb-3">
+  <a href="{{ url_for('rekomendasi.riwayat_index') }}" class="btn btn-sm {{ 'btn-secondary' if not jenis_filter else 'btn-outline-secondary' }}">Semua</a>
+  <a href="{{ url_for('rekomendasi.riwayat_index', jenis='bundling') }}" class="btn btn-sm {{ 'btn-secondary' if jenis_filter == 'bundling' else 'btn-outline-secondary' }}">Bundling</a>
+  <a href="{{ url_for('rekomendasi.riwayat_index', jenis='promosi') }}" class="btn btn-sm {{ 'btn-secondary' if jenis_filter == 'promosi' else 'btn-outline-secondary' }}">Promosi</a>
+</div>
+
+<div class="card shadow-sm vi-table-wrap-desktop">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0 vi-table-aksi-sticky">
+      <thead class="table-light">
+        <tr>
+          <th>Jenis</th>
+          <th>Item</th>
+          <th>Periode</th>
+          <th class="text-end">Harga Promo</th>
+          <th class="text-end">Δ Transaksi</th>
+          <th class="text-end">Δ Omzet</th>
+          <th class="text-end">Δ Profit</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for b in baris %}
+        <tr class="vi-stagger-row" style="--vi-delay: {{ (loop.index0 * 0.04)|round(2) if loop.index0 < 12 else 0.44 }}s">
+          <td>
+            <span class="badge bg-{{ 'primary' if b.jenis == 'bundling' else 'warning text-dark' }}">{{ b.jenis_label }}</span>
+          </td>
+          <td>{{ b.nama_item }}</td>
+          <td>
+            {{ b.periode_mulai.strftime("%d-%m-%Y") }} &ndash; {{ b.periode_selesai.strftime("%d-%m-%Y") }}
+            {% if b.berjalan %}<span class="badge bg-warning text-dark">berjalan</span>{% endif %}
+          </td>
+          <td class="text-end">{% if b.harga_promo is not none %}{{ b.harga_promo|rp }}{% else %}-{% endif %}</td>
+          <td class="text-end {{ 'text-success' if b.kenaikan_transaksi_persen and b.kenaikan_transaksi_persen > 0 else 'text-danger' }}">
+            {% if b.kenaikan_transaksi_persen is not none %}{{ "%.1f"|format(b.kenaikan_transaksi_persen) }}%{% else %}-{% endif %}
+          </td>
+          <td class="text-end {{ 'text-success' if b.kenaikan_omzet_persen and b.kenaikan_omzet_persen > 0 else 'text-danger' }}">
+            {% if b.kenaikan_omzet_persen is not none %}{{ "%.1f"|format(b.kenaikan_omzet_persen) }}%{% else %}-{% endif %}
+          </td>
+          <td class="text-end {{ 'text-success' if b.kenaikan_profit_persen and b.kenaikan_profit_persen > 0 else 'text-danger' }}">
+            {% if b.kenaikan_profit_persen is not none %}{{ "%.1f"|format(b.kenaikan_profit_persen) }}%{% else %}-{% endif %}
+          </td>
+          <td class="text-end">
+            <a href="{{ b.detail_url }}" class="vi-link-aksi">{{ icon_eye() }} Detail</a>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" class="text-center text-muted py-4">Belum ada riwayat promo yang tercatat.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{# ---- Tampilan kartu untuk layar kecil (mobile) ---- #}
+<div class="vi-card-list">
+  {% for b in baris %}
+  <div class="vi-card-item vi-stagger-row" style="--vi-delay: {{ (loop.index0 * 0.04)|round(2) if loop.index0 < 12 else 0.44 }}s">
+    <div class="vi-card-title">{{ b.nama_item }}</div>
+    <div class="vi-card-row">
+      <span class="vi-card-label">Jenis</span>
+      <span class="vi-card-value"><span class="badge bg-{{ 'primary' if b.jenis == 'bundling' else 'warning text-dark' }}">{{ b.jenis_label }}</span></span>
+    </div>
+    <div class="vi-card-row">
+      <span class="vi-card-label">Periode</span>
+      <span class="vi-card-value">
+        {{ b.periode_mulai.strftime("%d-%m-%Y") }} &ndash; {{ b.periode_selesai.strftime("%d-%m-%Y") }}
+        {% if b.berjalan %}<span class="badge bg-warning text-dark">berjalan</span>{% endif %}
+      </span>
+    </div>
+    <div class="vi-card-row">
+      <span class="vi-card-label">Harga Promo</span>
+      <span class="vi-card-value">{% if b.harga_promo is not none %}{{ b.harga_promo|rp }}{% else %}-{% endif %}</span>
+    </div>
+    <div class="vi-card-row">
+      <span class="vi-card-label">Δ Transaksi</span>
+      <span class="vi-card-value {{ 'text-success' if b.kenaikan_transaksi_persen and b.kenaikan_transaksi_persen > 0 else 'text-danger' }}">
+        {% if b.kenaikan_transaksi_persen is not none %}{{ "%.1f"|format(b.kenaikan_transaksi_persen) }}%{% else %}-{% endif %}
+      </span>
+    </div>
+    <div class="vi-card-row">
+      <span class="vi-card-label">Δ Omzet</span>
+      <span class="vi-card-value {{ 'text-success' if b.kenaikan_omzet_persen and b.kenaikan_omzet_persen > 0 else 'text-danger' }}">
+        {% if b.kenaikan_omzet_persen is not none %}{{ "%.1f"|format(b.kenaikan_omzet_persen) }}%{% else %}-{% endif %}
+      </span>
+    </div>
+    <div class="vi-card-row">
+      <span class="vi-card-label">Δ Profit</span>
+      <span class="vi-card-value {{ 'text-success' if b.kenaikan_profit_persen and b.kenaikan_profit_persen > 0 else 'text-danger' }}">
+        {% if b.kenaikan_profit_persen is not none %}{{ "%.1f"|format(b.kenaikan_profit_persen) }}%{% else %}-{% endif %}
+      </span>
+    </div>
+    <div class="vi-card-actions">
+      <a href="{{ b.detail_url }}" class="vi-link-aksi">{{ icon_eye() }} Detail</a>
+    </div>
+  </div>
+  {% else %}
+  <div class="card shadow-sm">
+    <div class="text-center text-muted py-4">Belum ada riwayat promo yang tercatat.</div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

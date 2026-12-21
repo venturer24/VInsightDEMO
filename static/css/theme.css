@@ -1,0 +1,2005 @@
+/* ==========================================================================
+   VInsight — Theme v2 (modern, bersih, siap profesional)
+   Identitas warna tetap dari logo:
+     - Biru utama  : #004AAD
+     - Oranye aksen: #FFA51F
+   Halaman: latar terang lembut + card putih + navbar navy (dipertahankan).
+   Halaman login/register tetap gelap navy supaya menyatu dengan logo.
+   Font: Plus Jakarta Sans
+   ========================================================================== */
+
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
+
+/* --------------------------------------------------------------------------
+   1. Design tokens
+   -------------------------------------------------------------------------- */
+:root {
+  --vi-primary: #004aad;
+  --vi-primary-rgb: 0, 74, 173;
+  --vi-primary-dark: #00347d;
+  --vi-primary-light: #eaf1fc;
+
+  --vi-accent: #ffa51f;
+  --vi-accent-rgb: 255, 165, 31;
+  --vi-accent-dark: #d98800;
+  --vi-accent-light: #fff4e2;
+
+  --vi-success: #2e7d32;
+  --vi-success-light: #e6f4ea;
+  --vi-danger: #c62828;
+  --vi-neutral: #6c757d;
+
+  --vi-ink: #0b1f44; /* judul */
+  --vi-text: #1e293b; /* teks utama */
+  --vi-muted: #64748b; /* teks sekunder */
+  --vi-line: #e6eaf1; /* border */
+  --vi-line-soft: #eef1f6; /* garis tabel */
+  --vi-surface: #ffffff;
+  --vi-surface-2: #f8fafc;
+  --vi-bg: #f4f6fa;
+
+  --vi-radius: 14px;
+  --vi-shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.05),
+    0 1px 3px rgba(16, 24, 40, 0.06);
+  --vi-shadow-md: 0 4px 12px rgba(16, 24, 40, 0.08),
+    0 2px 4px rgba(16, 24, 40, 0.04);
+  --vi-shadow-lg: 0 14px 30px rgba(16, 24, 40, 0.14);
+
+  --vi-font: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI",
+    Roboto, Helvetica, Arial, sans-serif;
+
+  /* Variabel Bootstrap 5 -> komponen bawaan otomatis ikut tema */
+  --bs-primary: var(--vi-primary);
+  --bs-primary-rgb: var(--vi-primary-rgb);
+  --bs-body-font-family: var(--vi-font);
+  --bs-body-color: var(--vi-text);
+  --bs-body-color-rgb: 30, 41, 59;
+  --bs-body-bg: var(--vi-bg);
+  --bs-heading-color: var(--vi-ink);
+  --bs-emphasis-color: var(--vi-ink);
+  --bs-secondary-color: var(--vi-muted);
+  --bs-secondary-color-rgb: 100, 116, 139;
+  --bs-border-color: var(--vi-line);
+  --bs-link-color: var(--vi-primary);
+  --bs-link-color-rgb: var(--vi-primary-rgb);
+  --bs-link-hover-color: var(--vi-primary-dark);
+  --bs-link-hover-color-rgb: 0, 52, 125;
+  --bs-box-shadow-sm: var(--vi-shadow-sm);
+  --bs-box-shadow: var(--vi-shadow-md);
+  --bs-box-shadow-lg: var(--vi-shadow-lg);
+  --bs-border-radius: 10px;
+  --bs-border-radius-sm: 8px;
+  --bs-border-radius-lg: var(--vi-radius);
+}
+
+/* --------------------------------------------------------------------------
+   2. Dasar halaman
+   -------------------------------------------------------------------------- */
+body {
+  font-family: var(--vi-font);
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: var(--vi-text);
+  /* Latar terang dengan semburat biru sangat tipis di bagian atas */
+  background: var(--vi-bg)
+    linear-gradient(180deg, #e2ebf8 0, var(--vi-bg) 360px) no-repeat;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+.navbar-brand,
+.btn {
+  font-family: var(--vi-font);
+}
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+h3 {
+  font-size: 1.55rem;
+}
+.text-muted {
+  color: var(--vi-muted) !important;
+}
+:focus-visible {
+  outline: 2px solid var(--vi-primary);
+  outline-offset: 2px;
+}
+
+/* --------------------------------------------------------------------------
+   3. Navbar (struktur & menu tetap; hanya dirapikan)
+   -------------------------------------------------------------------------- */
+.navbar.navbar-vinsight {
+  background: #004AAD !important;
+  background-color: #004AAD !important;
+  background-image: none !important;
+  box-shadow: 0 2px 14px rgba(2, 34, 75, 0.22);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  --bs-navbar-color: rgba(255, 255, 255, 0.85);
+  --bs-navbar-hover-color: var(--vi-accent);
+  --bs-navbar-active-color: var(--vi-accent);
+  --bs-navbar-disabled-color: rgba(255, 255, 255, 0.35);
+  --bs-navbar-brand-color: #fff;
+  --bs-navbar-brand-hover-color: #fff;
+  --bs-navbar-toggler-border-color: rgba(255, 255, 255, 0.35);
+  margin-bottom: 0.5rem;
+}
+.navbar-vinsight .navbar-brand {
+  font-weight: 800;
+  letter-spacing: 0.2px;
+  padding: 0;
+}
+.navbar-vinsight .nav-link {
+  font-weight: 500;
+}
+.navbar-vinsight .nav-link.active,
+.navbar-vinsight .nav-link:hover,
+.navbar-vinsight .dropdown-toggle:hover {
+  color: var(--vi-accent) !important;
+}
+.navbar-vinsight .dropdown-header {
+  color: var(--vi-muted);
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+.navbar-vinsight .dropdown-item.text-danger:hover,
+.navbar-vinsight .dropdown-item.text-danger:focus {
+  background-color: #fdecea;
+  color: var(--vi-danger) !important;
+}
+
+.vi-logo-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 0;
+  line-height: 0;
+  text-decoration: none;
+}
+.vi-logo-chip img {
+  display: block;
+  height: 55px;
+  width: auto;
+  max-width: 100%;
+}
+.vi-logo-chip:hover {
+  opacity: 0.85;
+  text-decoration: none;
+}
+.vi-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background-color: var(--vi-accent);
+  color: #3a2600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+/* Dropdown (navbar & umum) */
+.dropdown-menu {
+  --bs-dropdown-border-color: var(--vi-line);
+  --bs-dropdown-border-radius: 12px;
+  --bs-dropdown-padding-y: 0.4rem;
+  --bs-dropdown-item-padding-y: 0.5rem;
+  --bs-dropdown-item-padding-x: 1rem;
+  --bs-dropdown-link-hover-bg: var(--vi-primary-light);
+  --bs-dropdown-link-hover-color: var(--vi-primary-dark);
+  --bs-dropdown-link-active-bg: var(--vi-primary);
+  --bs-dropdown-box-shadow: var(--vi-shadow-lg);
+  font-size: 0.92rem;
+}
+.dropdown-item {
+  border-radius: 8px;
+  margin: 0 0.35rem;
+  width: auto;
+}
+.navbar-vinsight .nav-link .bi,
+.navbar-vinsight .dropdown-item .bi {
+  font-size: 0.95rem;
+  width: 1.1rem;
+  text-align: center;
+  margin-right: 0.4rem;
+  opacity: 0.85;
+}
+
+/* --------------------------------------------------------------------------
+   4. Card, tabel, badge
+   -------------------------------------------------------------------------- */
+.card {
+  --bs-card-bg: var(--vi-surface);
+  --bs-card-border-color: var(--vi-line);
+  --bs-card-border-radius: var(--vi-radius);
+  --bs-card-inner-border-radius: calc(var(--vi-radius) - 1px);
+  --bs-card-spacer-y: 1.15rem;
+  --bs-card-spacer-x: 1.3rem;
+  --bs-card-cap-padding-y: 0.95rem;
+  --bs-card-cap-padding-x: 1.3rem;
+  --bs-card-cap-bg: var(--vi-surface);
+}
+.card-header {
+  font-weight: 700;
+  color: var(--vi-ink);
+  border-bottom: 1px solid var(--vi-line-soft);
+}
+.card > .table-responsive {
+  border-radius: var(--bs-card-inner-border-radius);
+}
+.list-group-item {
+  border-color: var(--vi-line-soft);
+}
+.vi-card-tip .card-body h6 {
+  color: var(--vi-primary-dark);
+}
+
+.table {
+  --bs-table-color: var(--vi-text);
+  --bs-table-border-color: var(--vi-line-soft);
+  --bs-table-hover-bg: var(--vi-surface-2);
+  --bs-table-hover-color: var(--vi-text);
+  font-size: 0.9rem;
+}
+.table > :not(caption) > * > * {
+  padding: 0.85rem 1rem;
+  vertical-align: middle;
+}
+.table-light {
+  --bs-table-bg: var(--vi-surface-2);
+  --bs-table-color: var(--vi-muted);
+  --bs-table-border-color: var(--vi-line);
+}
+.table-light th {
+  background-color: var(--vi-surface-2) !important;
+  color: var(--vi-muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+
+/* Badge status: gaya pastel lembut */
+.badge {
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  padding: 0.4em 0.75em;
+  border-radius: 999px;
+}
+.badge.bg-primary {
+  background-color: #e6eefb !important;
+  color: #003b8e !important;
+}
+.badge.bg-success {
+  background-color: #e4f5e8 !important;
+  color: #15692a !important;
+}
+.badge.bg-danger {
+  background-color: #fdeaea !important;
+  color: #b42318 !important;
+}
+.badge.bg-secondary {
+  background-color: #eef1f6 !important;
+  color: #475569 !important;
+}
+.badge.bg-warning {
+  background-color: #fff1d6 !important;
+  color: #92580a !important;
+}
+.badge.bg-info {
+  background-color: #e0f2fe !important;
+  color: #075985 !important;
+}
+/* Titik status kecil (mis. daftar "Perlu Tindakan") tetap solid supaya terlihat */
+.badge[style*="width:10px"].bg-primary {
+  background-color: var(--vi-primary) !important;
+}
+.badge[style*="width:10px"].bg-success {
+  background-color: var(--vi-success) !important;
+}
+.badge[style*="width:10px"].bg-danger {
+  background-color: var(--vi-danger) !important;
+}
+.badge[style*="width:10px"].bg-secondary {
+  background-color: var(--vi-neutral) !important;
+}
+.badge[style*="width:10px"].bg-warning {
+  background-color: var(--vi-accent) !important;
+}
+.badge[style*="width:10px"].bg-info {
+  background-color: #0ea5e9 !important;
+}
+
+/* --------------------------------------------------------------------------
+   5. Form, alert, modal, pagination, tooltip
+   -------------------------------------------------------------------------- */
+.form-control,
+.form-select {
+  border-radius: 10px;
+  border: 1px solid #d5dbe6;
+  padding: 0.55rem 0.85rem;
+  background-color: #fff;
+  color: var(--vi-text);
+  font-size: 0.94rem;
+}
+.form-control-sm,
+.form-select-sm {
+  padding: 0.35rem 0.65rem;
+  border-radius: 8px;
+  font-size: 0.875rem;
+}
+.form-control::placeholder {
+  color: #9aa5b6;
+}
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--vi-primary);
+  box-shadow: 0 0 0 0.22rem rgba(var(--vi-primary-rgb), 0.14);
+}
+.form-label {
+  font-weight: 600;
+  font-size: 0.85rem;
+  color: #334155;
+  margin-bottom: 0.4rem;
+}
+.input-group-text {
+  background-color: var(--vi-surface-2);
+  border-color: #d5dbe6;
+  color: var(--vi-muted);
+}
+
+.alert {
+  border-radius: 12px;
+}
+.alert-primary {
+  --bs-alert-bg: var(--vi-primary-light);
+  --bs-alert-border-color: rgba(var(--vi-primary-rgb), 0.2);
+  --bs-alert-color: var(--vi-primary-dark);
+}
+
+.modal-content {
+  --bs-modal-border-radius: 16px;
+  --bs-modal-header-border-color: transparent;
+  --bs-modal-footer-border-color: transparent;
+  border: 0;
+  border-radius: 16px;
+  box-shadow: var(--vi-shadow-lg);
+}
+.modal-title {
+  font-weight: 700;
+  color: var(--vi-ink);
+}
+
+.pagination {
+  --bs-pagination-color: var(--vi-primary);
+  --bs-pagination-hover-color: var(--vi-primary-dark);
+  --bs-pagination-hover-bg: var(--vi-primary-light);
+  --bs-pagination-active-bg: var(--vi-primary);
+  --bs-pagination-active-border-color: var(--vi-primary);
+  --bs-pagination-border-color: var(--vi-line);
+  --bs-pagination-border-radius: 8px;
+  --bs-pagination-focus-box-shadow: 0 0 0 0.2rem
+    rgba(var(--vi-primary-rgb), 0.15);
+  gap: 4px;
+}
+.pagination .page-link {
+  border-radius: 8px;
+  font-weight: 600;
+}
+
+.tooltip {
+  --bs-tooltip-bg: #0f172a;
+  --bs-tooltip-color: #fff;
+  --bs-tooltip-border-radius: 8px;
+}
+
+/* --------------------------------------------------------------------------
+   6. Tombol & tautan
+   -------------------------------------------------------------------------- */
+.btn {
+  --bs-btn-border-radius: 10px;
+  --bs-btn-padding-x: 1.1rem;
+  --bs-btn-padding-y: 0.5rem;
+  --bs-btn-font-weight: 600;
+  font-weight: 600;
+}
+.btn-sm {
+  --bs-btn-padding-y: 0.32rem;
+  --bs-btn-padding-x: 0.8rem;
+  --bs-btn-border-radius: 8px;
+}
+.btn:disabled,
+.btn.disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.btn-primary {
+  --bs-btn-bg: var(--vi-primary);
+  --bs-btn-border-color: var(--vi-primary);
+  --bs-btn-hover-bg: var(--vi-primary-dark);
+  --bs-btn-hover-border-color: var(--vi-primary-dark);
+  --bs-btn-active-bg: #002a63;
+  --bs-btn-active-border-color: #002a63;
+  --bs-btn-disabled-bg: var(--vi-primary);
+  --bs-btn-disabled-border-color: var(--vi-primary);
+  --bs-btn-focus-shadow-rgb: 0, 74, 173;
+  box-shadow: 0 1px 2px rgba(0, 74, 173, 0.28);
+}
+.btn-outline-primary {
+  --bs-btn-color: var(--vi-primary);
+  --bs-btn-border-color: var(--vi-primary);
+  --bs-btn-hover-bg: var(--vi-primary);
+  --bs-btn-hover-border-color: var(--vi-primary);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-active-bg: var(--vi-primary);
+  --bs-btn-active-border-color: var(--vi-primary);
+  --bs-btn-active-color: #fff;
+  --bs-btn-focus-shadow-rgb: 0, 74, 173;
+}
+.btn-outline-secondary {
+  --bs-btn-color: #475569;
+  --bs-btn-border-color: #cbd5e1;
+  --bs-btn-hover-bg: #f1f5f9;
+  --bs-btn-hover-border-color: #b6c2d2;
+  --bs-btn-hover-color: var(--vi-ink);
+  --bs-btn-active-bg: #e8edf4;
+  --bs-btn-active-border-color: #b6c2d2;
+  --bs-btn-active-color: var(--vi-ink);
+}
+.btn-secondary {
+  --bs-btn-bg: #eef1f6;
+  --bs-btn-border-color: #eef1f6;
+  --bs-btn-color: #334155;
+  --bs-btn-hover-bg: #e2e8f0;
+  --bs-btn-hover-border-color: #e2e8f0;
+  --bs-btn-hover-color: #1e293b;
+  --bs-btn-active-bg: #d8dfe9;
+  --bs-btn-active-border-color: #d8dfe9;
+  --bs-btn-active-color: #1e293b;
+}
+.btn-danger {
+  --bs-btn-bg: var(--vi-danger);
+  --bs-btn-border-color: var(--vi-danger);
+  --bs-btn-hover-bg: #a32020;
+  --bs-btn-hover-border-color: #a32020;
+  --bs-btn-active-bg: #8c1b1b;
+  --bs-btn-active-border-color: #8c1b1b;
+}
+.btn-netral {
+  background-color: var(--vi-primary-light);
+  border-color: var(--vi-primary-light);
+  color: var(--vi-primary-dark);
+}
+.btn-netral:hover,
+.btn-netral:focus {
+  background-color: #dbe7fa;
+  border-color: #dbe7fa;
+  color: var(--vi-primary-dark);
+}
+.btn-accent {
+  background-color: var(--vi-accent);
+  border-color: var(--vi-accent);
+  color: #3a2600;
+  font-weight: 700;
+}
+.btn-accent:hover,
+.btn-accent:focus {
+  background-color: var(--vi-accent-dark);
+  border-color: var(--vi-accent-dark);
+  color: #241800;
+}
+.btn-outline-accent {
+  color: var(--vi-accent-dark);
+  border-color: var(--vi-accent);
+}
+.btn-outline-accent:hover {
+  background-color: var(--vi-accent);
+  border-color: var(--vi-accent);
+  color: #3a2600;
+}
+.btn .bi,
+.vi-link-aksi .bi {
+  font-size: 0.92em;
+  vertical-align: -0.1em;
+}
+
+a {
+  color: var(--bs-link-color);
+}
+a:hover {
+  color: var(--bs-link-hover-color);
+}
+.btn-link {
+  color: var(--vi-primary);
+  font-weight: 600;
+}
+.btn-link:hover {
+  color: var(--vi-primary-dark);
+}
+.text-primary {
+  color: var(--vi-primary) !important;
+}
+.text-accent {
+  color: var(--vi-accent-dark) !important;
+}
+
+/* Tautan aksi di baris tabel / kartu */
+.vi-link-aksi {
+  font-weight: 600;
+  font-size: 0.9rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.vi-link-aksi:hover {
+  text-decoration: underline;
+}
+.vi-link-aksi svg {
+  width: 14px;
+  height: 14px;
+  margin-right: 3px;
+  vertical-align: -2px;
+}
+.vi-link-sukses {
+  color: var(--vi-success);
+}
+.vi-link-sukses:hover {
+  color: #1f5a23;
+}
+.vi-link-bahaya {
+  color: var(--vi-danger);
+}
+.vi-link-bahaya:hover {
+  color: #a32020;
+}
+button.vi-link-aksi {
+  background: none;
+  border: 0;
+  padding: 0;
+  font-family: inherit;
+  cursor: pointer;
+}
+.vi-link-aksi:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  text-decoration: none;
+}
+.vi-link-aksi:disabled:hover {
+  text-decoration: none;
+}
+.vi-aksi-baris {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.1rem;
+}
+.vi-aksi-baris .vi-link-aksi {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+/* Tombol kecil bergaya lama (dashboard / filter) */
+.vi-btn-terapkan,
+.vi-btn-solid {
+  border: 0;
+  border-radius: 10px;
+  background: var(--vi-primary);
+  color: #fff;
+  font-weight: 600;
+  font-size: 0.875rem;
+  padding: 0.45rem 1.1rem;
+  text-decoration: none;
+  transition: background 0.15s, transform 0.05s;
+}
+.vi-btn-terapkan:hover,
+.vi-btn-solid:hover {
+  background: var(--vi-primary-dark);
+  color: #fff;
+}
+.vi-btn-terapkan:active,
+.vi-btn-solid:active {
+  transform: translateY(1px);
+}
+.vi-btn-solid {
+  background: var(--vi-danger);
+  padding: 0.35rem 0.9rem;
+}
+.vi-btn-solid:hover {
+  background: #a32020;
+}
+
+/* Segmented control (filter periode) & tab */
+.vi-seg {
+  display: inline-flex;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 12px;
+  background: #e9eef6;
+  max-width: 100%;
+  overflow-x: auto;
+}
+.vi-seg a,
+.vi-seg button {
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  white-space: nowrap;
+  padding: 0.42rem 1rem;
+  border-radius: 9px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: #475569;
+  text-decoration: none;
+  transition: background 0.15s, box-shadow 0.15s, color 0.15s;
+}
+.vi-seg a:hover,
+.vi-seg button:hover {
+  background: rgba(0, 74, 173, 0.08);
+  color: var(--vi-primary-dark);
+}
+.vi-seg .active {
+  background: #fff;
+  color: var(--vi-primary);
+  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.14);
+}
+.vi-tabs {
+  display: flex;
+  gap: 1.4rem;
+}
+.vi-tab {
+  background: none;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  padding: 0.2rem 0;
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--vi-muted);
+  cursor: pointer;
+  transition: color 0.15s;
+}
+.vi-tab:hover {
+  color: var(--vi-ink);
+}
+.vi-tab.active {
+  color: var(--vi-ink);
+  border-bottom-color: var(--vi-accent);
+}
+
+/* --------------------------------------------------------------------------
+   7. Komponen khusus: KPI, hover card, harga paket, progress steps
+   -------------------------------------------------------------------------- */
+.vi-kpi-num {
+  display: inline-block;
+  font-size: 1.65rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--vi-ink);
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+.vi-kpi-num.vi-in {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.vi-card-hover {
+  transition: transform 0.15s ease, box-shadow 0.15s ease,
+    border-color 0.15s ease;
+}
+.vi-card-hover:hover,
+.vi-card-hover:focus-within {
+  transform: translateY(-3px);
+  border-color: rgba(var(--vi-primary-rgb), 0.25);
+  box-shadow: var(--vi-shadow-md) !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .vi-card-hover,
+  .vi-card-hover:hover {
+    transform: none;
+    transition: none;
+  }
+}
+
+.vi-harga {
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--vi-ink);
+  letter-spacing: -0.02em;
+}
+
+.vi-steps {
+  display: flex;
+  align-items: center;
+  gap: 0;
+}
+.vi-steps .vi-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.9rem;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  background: #e9eef6;
+  color: var(--vi-muted);
+  transition: background-color 0.3s ease, color 0.3s ease;
+  white-space: nowrap;
+}
+.vi-steps .vi-step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.15rem;
+  height: 1.15rem;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.7);
+  font-size: 0.72rem;
+}
+.vi-steps .vi-step.is-done {
+  background: var(--vi-success-light);
+  color: #1e5e24;
+}
+.vi-steps .vi-step.is-done .vi-step-num {
+  background: var(--vi-success);
+  color: #fff;
+}
+.vi-steps .vi-step.is-active {
+  background: var(--vi-primary);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(var(--vi-primary-rgb), 0.3);
+}
+.vi-steps .vi-step.is-active .vi-step-num {
+  background: var(--vi-accent);
+  color: #3a2600;
+}
+.vi-steps .vi-step-line {
+  flex: 0 0 2.5rem;
+  height: 3px;
+  background: #dfe5ee;
+  margin: 0 0.35rem;
+  border-radius: 999px;
+  position: relative;
+  overflow: hidden;
+}
+.vi-steps .vi-step-line::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 0%;
+  background: var(--vi-primary);
+  transition: width 0.4s ease;
+}
+.vi-steps .vi-step-line.is-filled::after {
+  width: 100%;
+}
+@media (max-width: 576px) {
+  .vi-steps .vi-step span.vi-step-label {
+    display: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   8. Authentication — Minimal Neo-Brutalism
+   -------------------------------------------------------------------------- */
+body:has(.vi-auth-card) {
+  background: #f4f3ee fixed;
+  --bs-body-color: #111111;
+  --bs-body-color-rgb: 17, 17, 17;
+  --bs-secondary-color: #5f5f5f;
+  --bs-link-color: #004aad;
+  --bs-link-hover-color: #002f72;
+}
+body:has(.vi-auth-card) > .container {
+  padding-top: 6vh !important;
+  padding-bottom: 6vh !important;
+}
+.vi-auth-card {
+  background: #ffffff;
+  border: 2px solid #111111 !important;
+  border-radius: 6px;
+  box-shadow: 7px 7px 0 #111111 !important;
+  overflow: hidden;
+  --bs-body-color: #111111;
+  --bs-secondary-color: #5f5f5f;
+  --bs-heading-color: #111111;
+}
+.vi-auth-banner {
+  min-height: 122px;
+  padding: 1rem 1.25rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-bottom: 2px solid #111111;
+  background: #0a3866;
+}
+.vi-logo-auth {
+  display: block;
+  margin: 0 auto;
+  width: auto;
+  height: 150px;
+  max-width: 180px;
+  object-fit: contain;
+  filter: none;
+}
+.vi-auth-card .card-body {
+  background: #ffffff;
+  color: #111111;
+}
+.vi-auth-card .form-label {
+  color: #111111;
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+}
+.vi-auth-card .text-muted {
+  color: #5f5f5f !important;
+}
+.vi-auth-card .form-control {
+  min-height: 46px;
+  background: #ffffff;
+  border: 2px solid #111111;
+  border-radius: 5px;
+  color: #111111;
+  box-shadow: 3px 3px 0 #111111;
+}
+.vi-auth-card .form-control::placeholder {
+  color: #8a8a8a;
+}
+.vi-auth-card .form-control:focus {
+  border-color: #004aad;
+  box-shadow: 3px 3px 0 #004aad;
+  outline: none;
+}
+.vi-auth-card .input-group .form-control {
+  border-right: 0;
+  box-shadow: 0 3px 0 #111111;
+}
+.vi-auth-card .input-group .form-control:focus {
+  box-shadow: 0 3px 0 #004aad;
+}
+.vi-auth-card .input-group .btn {
+  border: 2px solid #111111;
+  border-left: 0;
+  border-radius: 0 5px 5px 0;
+  background: #ffffff;
+  color: #111111;
+  box-shadow: 3px 3px 0 #111111;
+}
+.vi-auth-card .input-group .btn:hover {
+  background: #f4f3ee;
+}
+.vi-auth-card .btn-primary {
+  min-height: 46px;
+  background: #004aad;
+  border: 2px solid #111111;
+  border-radius: 5px;
+  color: #ffffff;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  box-shadow: 4px 4px 0 #111111;
+  transition: transform 0.12s ease, box-shadow 0.12s ease,
+    background-color 0.12s ease;
+}
+.vi-auth-card .btn-primary:hover {
+  background: #003b8f;
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 #111111;
+}
+.vi-auth-card .btn-primary:active {
+  transform: translate(4px, 4px);
+  box-shadow: 0 0 0 #111111;
+}
+.vi-auth-card a {
+  color: #004aad;
+  font-weight: 700;
+}
+.vi-auth-card a:hover {
+  color: #ffa51f;
+}
+.vi-auth-card hr {
+  border-color: #111111;
+  opacity: 1;
+}
+
+/* --- Notifikasi popup (toast) -------------------------------------------
+   Tanpa ikon: penekanan kategori cukup lewat garis warna di kiri + judul
+   singkat berwarna. Muncul dengan animasi slide+fade dari kanan, dan toast
+   yang auto-hide punya garis progres tipis di bawah. */
+.toast-container {
+  max-width: 100%;
+}
+.vi-toast {
+  min-width: 300px;
+  max-width: 400px;
+  border-radius: 10px;
+  background-color: #fff;
+  color: #2a2a28;
+  border: none;
+  border-left: 5px solid var(--vi-neutral);
+  position: relative;
+  overflow: hidden;
+  transform: translateX(120%);
+  opacity: 0;
+  transition: transform 0.35s ease, opacity 0.35s ease;
+}
+.vi-toast.show {
+  transform: translateX(0);
+  opacity: 1;
+}
+.vi-toast-judul {
+  font-weight: 700;
+  font-size: 0.85rem;
+  margin-bottom: 0.15rem;
+}
+.vi-toast-pesan {
+  font-size: 0.9rem;
+  line-height: 1.35;
+}
+.vi-toast-success {
+  border-left-color: var(--vi-success);
+}
+.vi-toast-success .vi-toast-judul {
+  color: var(--vi-success);
+}
+.vi-toast-danger {
+  border-left-color: var(--vi-danger);
+}
+.vi-toast-danger .vi-toast-judul {
+  color: var(--vi-danger);
+}
+.vi-toast-warning {
+  border-left-color: var(--vi-accent-dark);
+}
+.vi-toast-warning .vi-toast-judul {
+  color: var(--vi-accent-dark);
+}
+.vi-toast-info,
+.vi-toast-primary {
+  border-left-color: var(--vi-primary);
+}
+.vi-toast-info .vi-toast-judul,
+.vi-toast-primary .vi-toast-judul {
+  color: var(--vi-primary);
+}
+.vi-toast-progress {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 3px;
+  width: 100%;
+  background-color: currentColor;
+  opacity: 0.35;
+  animation: vi-toast-shrink linear forwards;
+  animation-duration: 6s;
+}
+.vi-toast-success .vi-toast-progress {
+  color: var(--vi-success);
+}
+.vi-toast-info .vi-toast-progress,
+.vi-toast-primary .vi-toast-progress {
+  color: var(--vi-primary);
+}
+@keyframes vi-toast-shrink {
+  from {
+    width: 100%;
+  }
+  to {
+    width: 0%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vi-toast {
+    transition: none;
+    transform: none;
+  }
+  .vi-toast-progress {
+    animation: none;
+  }
+}
+
+/* ==========================================================================
+   Ikon (Bootstrap Icons) — ukuran & jarak default di navbar & tombol aksi
+   ========================================================================== */
+.navbar-vinsight .nav-link .bi,
+.navbar-vinsight .dropdown-item .bi {
+  font-size: 0.95rem;
+  width: 1.1rem;
+  text-align: center;
+  margin-right: 0.4rem;
+  opacity: 0.85;
+}
+.vi-link-aksi .bi,
+.btn .bi {
+  font-size: 0.92em;
+  vertical-align: -0.1em;
+}
+.vi-aksi-baris .vi-link-aksi {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+/* ==========================================================================
+   Skeleton loading — placeholder berkedip halus, dipakai saat menjalankan
+   analisis bundling / promosi otomatis (proses agak berat di backend)
+   ========================================================================== */
+.vi-skel {
+  background: linear-gradient(90deg, #e9edf1 25%, #f5f7f9 37%, #e9edf1 63%);
+  background-size: 400% 100%;
+  animation: vi-skel-shimmer 1.4s ease infinite;
+  border-radius: 6px;
+}
+@keyframes vi-skel-shimmer {
+  0% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+.vi-skel-card {
+  background: #fff;
+  border-radius: 0.5rem;
+  padding: 1rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+@media (prefers-reduced-motion: reduce) {
+  .vi-skel {
+    animation: none;
+    background: #eceef0;
+  }
+}
+
+/* ==========================================================================
+   Baris/angka before-after yang baru saja diperbarui (fade + slide masuk)
+   ========================================================================== */
+@keyframes vi-update-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.vi-row-updated {
+  animation: vi-update-in 0.45s ease;
+  background-color: var(--vi-accent-light) !important;
+  transition: background-color 1.8s ease 0.3s;
+}
+.vi-row-updated.vi-settled {
+  background-color: transparent !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .vi-row-updated {
+    animation: none;
+  }
+}
+
+/* ============================================================================
+   VInsight — Neo-Brutalist Login Success Transition
+   Reaction: stamp → hold → original raven eye activation → nod → enter.
+   The eye is NEVER resized or redrawn: the pulse uses a duplicate of the
+   original logo image clipped to the real eye pixels.
+   ========================================================================== */
+.vi-login-success {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: #f4f3ee;
+  isolation: isolate;
+  animation: vi-success-overlay-in 0.16s ease-out both;
+}
+.vi-login-success::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  opacity: 0.16;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.24'/%3E%3C/svg%3E");
+  pointer-events: none;
+}
+.vi-success-card {
+  position: relative;
+  width: min(92vw, 430px);
+  padding: 1.75rem 2rem 1.5rem;
+  background: #ffffff;
+  border: 2px solid #111111;
+  border-radius: 6px;
+  box-shadow: 9px 9px 0 #111111;
+  text-align: center;
+  animation: vi-success-card-in 0.72s cubic-bezier(0.18, 0.9, 0.22, 1.12) 0.03s both;
+}
+.vi-success-logo-wrap {
+  position: relative;
+  width: 108px;
+  height: 108px;
+  margin: 0 auto 1rem;
+  display: grid;
+  place-items: center;
+  background: #0a3866;
+  border: 2px solid #111111;
+  border-radius: 5px;
+  box-shadow: 6px 6px 0 #111111;
+  overflow: hidden;
+  animation:
+    vi-success-logo-stamp 0.82s cubic-bezier(0.16, 0.95, 0.22, 1.18) 0.13s both,
+    vi-success-logo-nod 0.58s cubic-bezier(0.22, 1, 0.36, 1) 2.08s both;
+}
+.vi-success-logo {
+  display: block;
+  width: 78px;
+  height: 78px;
+  object-fit: contain;
+}
+
+/*
+ * Eye activation:
+ * This is the SAME logo image, placed at the SAME size and position as the
+ * base logo. clip-path reveals only the pixels occupied by the real red eye.
+ * Nothing is enlarged, reshaped, or redrawn.
+ */
+.vi-success-eye-pulse {
+  position: absolute;
+  inset: 0;
+  width: 78px;
+  height: 78px;
+  margin: auto;
+  z-index: 3;
+  display: block;
+  object-fit: contain;
+  pointer-events: none;
+  opacity: 0;
+  filter: brightness(1.55) saturate(1.8) drop-shadow(0 0 3px rgba(255, 20, 35, 0.72));
+  animation: vi-success-eye-pulse 0.52s steps(1, end) 1.52s 1 both;
+}
+.vi-success-kicker {
+  margin-bottom: 0.25rem;
+  color: #004aad;
+  font-size: 0.72rem;
+  font-weight: 900;
+  letter-spacing: 0.18em;
+  animation: vi-success-text-in 0.3s ease-out 0.46s both;
+}
+.vi-success-card h2 {
+  margin: 0;
+  color: #111111;
+  font-size: clamp(1.2rem, 4vw, 1.62rem);
+  font-weight: 900;
+  letter-spacing: -0.025em;
+  animation: vi-success-text-in 0.3s ease-out 0.51s both;
+}
+.vi-success-card p {
+  margin: 0.5rem 0 1.15rem;
+  color: #5f5f5f;
+  animation: vi-success-text-in 0.3s ease-out 0.56s both;
+}
+.vi-success-card p strong { color: #111111; }
+.vi-success-progress {
+  height: 7px;
+  overflow: hidden;
+  background: #f4f3ee;
+  border: 2px solid #111111;
+}
+.vi-success-progress span {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: #ffa51f;
+  animation: vi-success-progress 2.42s steps(16, end) 0.18s forwards;
+}
+.vi-success-block,
+.vi-success-line {
+  position: absolute;
+  background: #111111;
+  pointer-events: none;
+}
+.vi-success-block-1 { width:18px;height:18px;left:calc(50% - 285px);top:calc(50% - 135px);background:#ffa51f;animation:vi-success-block-1 .52s steps(2,end) .12s both; }
+.vi-success-block-2 { width:12px;height:12px;right:calc(50% - 280px);top:calc(50% + 105px);background:#004aad;animation:vi-success-block-2 .52s steps(2,end) .18s both; }
+.vi-success-block-3 { width:10px;height:10px;right:calc(50% - 230px);top:calc(50% - 160px);animation:vi-success-block-3 .52s steps(2,end) .22s both; }
+.vi-success-line-1 { width:72px;height:2px;left:calc(50% - 335px);top:calc(50% + 130px);background:#111;transform-origin:left center;animation:vi-success-line-in .42s steps(4,end) .22s both; }
+.vi-login-success-finish { pointer-events:none;animation:vi-success-overlay-out .5s cubic-bezier(.7,0,1,1) forwards; }
+.vi-login-success-finish .vi-success-card { animation:vi-success-card-out .5s cubic-bezier(.7,0,1,1) forwards; }
+@keyframes vi-success-overlay-in { from{opacity:0}to{opacity:1} }
+@keyframes vi-success-card-in {
+  from{opacity:0;transform:translateY(16px) scale(.96) rotate(-.8deg)}
+  70%{opacity:1;transform:translateY(-2px) scale(1.015) rotate(.35deg)}
+  to{opacity:1;transform:translateY(0) scale(1) rotate(0)}
+}
+@keyframes vi-success-eye-pulse {
+  0% { opacity: 0; filter: brightness(1.55) saturate(1.8) drop-shadow(0 0 3px rgba(255, 20, 35, 0.72)); }
+  10% { opacity: 1; filter: brightness(2.25) saturate(2.2) drop-shadow(0 0 5px rgba(255, 20, 35, 0.92)); }
+  28% { opacity: 1; filter: brightness(2.25) saturate(2.2) drop-shadow(0 0 5px rgba(255, 20, 35, 0.92)); }
+  42% { opacity: .72; filter: brightness(1.9) saturate(2) drop-shadow(0 0 4px rgba(255, 20, 35, 0.78)); }
+  58% { opacity: 1; filter: brightness(2.0) saturate(2.05) drop-shadow(0 0 4px rgba(255, 20, 35, 0.82)); }
+  76% { opacity: .28; filter: brightness(1.7) saturate(1.9) drop-shadow(0 0 3px rgba(255, 20, 35, 0.55)); }
+  100% { opacity: 0; filter: brightness(1.55) saturate(1.8) drop-shadow(0 0 3px rgba(255, 20, 35, 0.72)); }
+}
+@keyframes vi-success-logo-stamp {
+  0%{opacity:0;transform:scale(.72) rotate(-4deg)}
+  48%{opacity:1;transform:scale(1.08) rotate(1.5deg)}
+  72%{transform:scale(.97) rotate(-.5deg)}
+  100%{opacity:1;transform:scale(1) rotate(0)}
+}
+@keyframes vi-success-logo-nod {
+  0%{transform:rotate(0) translateY(0)}
+  28%{transform:rotate(-2.8deg) translateY(-2px)}
+  58%{transform:rotate(1.6deg) translateY(1px)}
+  82%{transform:rotate(-.7deg) translateY(0)}
+  100%{transform:rotate(0) translateY(0)}
+}
+@keyframes vi-success-text-in { from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)} }
+@keyframes vi-success-progress { from{width:0}to{width:100%} }
+@keyframes vi-success-block-1 { from{opacity:0;transform:translate(12px,12px) rotate(-18deg)}to{opacity:1;transform:translate(0) rotate(0)} }
+@keyframes vi-success-block-2 { from{opacity:0;transform:translate(-12px,-8px) rotate(18deg)}to{opacity:1;transform:translate(0) rotate(0)} }
+@keyframes vi-success-block-3 { from{opacity:0;transform:translate(-10px,12px) rotate(-20deg)}to{opacity:1;transform:translate(0) rotate(0)} }
+@keyframes vi-success-line-in { from{opacity:0;transform:scaleX(0)}to{opacity:1;transform:scaleX(1)} }
+@keyframes vi-success-overlay-out { from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-100%)} }
+@keyframes vi-success-card-out { from{opacity:1;transform:translateY(0) scale(1)}to{opacity:0;transform:translateY(-18px) scale(.985)} }
+
+@media (max-width: 576px) {
+  .vi-success-card {
+    width: min(88vw, 400px);
+    padding: 1.5rem 1.25rem 1.25rem;
+  }
+  .vi-success-logo-wrap {
+    width: 94px;
+    height: 94px;
+  }
+  .vi-success-logo,
+  .vi-success-eye-pulse {
+    width: 68px;
+    height: 68px;
+  }
+  .vi-success-eye-pulse {
+    left: 13px;
+    top: 13px;
+  }
+  .vi-success-block-1 { left: 8%; top: 22%; }
+  .vi-success-block-2 { right: 9%; top: 72%; }
+  .vi-success-block-3 { right: 13%; top: 18%; }
+  .vi-success-line-1 { left: 6%; top: 78%; width: 48px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vi-login-success,
+  .vi-success-card,
+  .vi-success-logo-wrap,
+  .vi-success-eye-pulse,
+  .vi-success-kicker,
+  .vi-success-card h2,
+  .vi-success-card p,
+  .vi-success-progress span,
+  .vi-success-block,
+  .vi-success-line {
+    animation: none !important;
+  }
+  .vi-success-card,
+  .vi-success-logo-wrap,
+  .vi-success-eye-pulse,
+  .vi-success-kicker,
+  .vi-success-card h2,
+  .vi-success-card p {
+    opacity: 1;
+    transform: none;
+  }
+  .vi-success-progress span { width: 100%; }
+  .vi-success-eye-pulse { display: none; }
+}
+
+/* --------------------------------------------------------------------------
+   9. Kontras eksplisit untuk nama produk
+   Kartu "Hasil Analisis Bundling" menampilkan nama produk sebagai badge
+   abu-abu terang (bg-light + text-dark). Warna teks dan latarnya dikunci
+   eksplisit di sini supaya nama produk tidak bergantung pada variabel
+   Bootstrap dan selalu terbaca. Judul dalam card dan sel tabel juga dikunci
+   ke warna gelap.
+   -------------------------------------------------------------------------- */
+.badge.bg-light {
+  background-color: #eef2f8 !important;
+  color: var(--vi-ink) !important;
+  border: 1px solid #d5dde9 !important;
+  font-weight: 600;
+}
+.card h1,
+.card h2,
+.card h3,
+.card h4,
+.card h5,
+.card h6 {
+  color: var(--vi-ink);
+}
+.table td {
+  color: var(--vi-text);
+}
+
+/* ==========================================================================
+   Tabel daftar (produk / transaksi / rekomendasi, dll)
+   - kolom Aksi freeze di kanan saat tabel discroll horizontal
+   - baris masuk dengan fade+slide bertahap (stagger) saat pertama dibuka
+   - tampilan kartu ringkas menggantikan tabel di layar kecil
+   ========================================================================== */
+
+/* Produk bundling: nama harus selalu terbaca walau tabel berisi banyak kolom. */
+.vi-bundle-products {
+  min-width: 260px;
+  white-space: normal !important;
+  line-height: 1.45;
+}
+.vi-bundle-product {
+  display: inline-block;
+  font-weight: 600;
+  color: var(--vi-ink);
+  overflow-wrap: anywhere;
+}
+.vi-bundle-plus {
+  display: inline-block;
+  margin: 0 0.35rem;
+  color: var(--vi-muted);
+  font-weight: 600;
+}
+@media (max-width: 991.98px) {
+  .vi-bundle-products {
+    min-width: 0;
+  }
+}
+
+/* --- Kolom Aksi sticky saat scroll horizontal ---------------------------- */
+.vi-table-aksi-sticky thead th:last-child,
+.vi-table-aksi-sticky tbody td:last-child {
+  position: sticky;
+  right: 0;
+  background-color: #fff;
+}
+.vi-table-aksi-sticky thead th:last-child {
+  background-color: var(--vi-surface-2);
+  z-index: 3;
+}
+.vi-table-aksi-sticky tbody td:last-child {
+  z-index: 2;
+}
+.vi-table-aksi-sticky tbody td:last-child::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 -10px;
+  width: 10px;
+  background: linear-gradient(
+    to right,
+    rgba(15, 23, 42, 0),
+    rgba(15, 23, 42, 0.08)
+  );
+  pointer-events: none;
+}
+.vi-table-aksi-sticky.table-hover tbody tr:hover td:last-child {
+  background-color: var(--vi-surface-2);
+}
+
+/* --- Baris masuk dengan fade+slide bertahap (stagger) --------------------
+   Delay per baris diberikan lewat inline style (--vi-delay) dari Jinja,
+   supaya tidak perlu aturan nth-child manual per baris. */
+.vi-stagger-row {
+  opacity: 0;
+  animation: vi-stagger-in 0.4s ease forwards;
+  animation-delay: var(--vi-delay, 0s);
+}
+@keyframes vi-stagger-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vi-stagger-row {
+    animation: none;
+    opacity: 1;
+  }
+}
+
+/* --- Tampilan kartu di layar kecil, pengganti tabel yang discroll ------- */
+.vi-card-list {
+  display: none;
+}
+@media (max-width: 767.98px) {
+  .vi-card-list {
+    display: block;
+  }
+  .vi-table-wrap-desktop {
+    display: none;
+  }
+}
+.vi-card-item {
+  background: #fff;
+  border: 1px solid var(--vi-line);
+  border-radius: 12px;
+  padding: 0.9rem 1rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+.vi-card-item + .vi-card-item {
+  margin-top: 0.65rem;
+}
+.vi-card-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--vi-ink);
+  margin-bottom: 0.5rem;
+  line-height: 1.3;
+}
+.vi-card-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem;
+  font-size: 0.875rem;
+  padding: 0.2rem 0;
+}
+.vi-card-row .vi-card-label {
+  color: var(--vi-muted);
+  flex-shrink: 0;
+}
+.vi-card-row .vi-card-value {
+  font-weight: 600;
+  text-align: right;
+}
+.vi-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.1rem;
+  margin-top: 0.65rem;
+  padding-top: 0.6rem;
+  border-top: 1px dashed rgba(0, 0, 0, 0.1);
+}
+.vi-card-actions form {
+  margin: 0;
+}
+
+/* ---- Stat mini-grid: angka ringkas pengganti kalimat panjang di kartu hasil analisis ---- */
+.vi-stat-row {
+  display: flex;
+  gap: 0.5rem;
+}
+.vi-stat {
+  flex: 1;
+  text-align: center;
+  background: var(--vi-surface-2);
+  border-radius: 10px;
+  padding: 0.45rem 0.3rem;
+}
+.vi-stat-val {
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 1.2;
+  color: var(--vi-ink);
+}
+.vi-stat-lbl {
+  font-size: 0.7rem;
+  color: var(--vi-muted);
+  margin-top: 0.1rem;
+}
+
+/* ---- Baris harga: normal dicoret -> hasil, satu baris ---- */
+.vi-price-line {
+  font-size: 0.9rem;
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+.vi-price-line .vi-price-old {
+  text-decoration: line-through;
+  color: var(--vi-muted);
+}
+.vi-price-line .vi-price-new {
+  font-weight: 700;
+}
+.vi-price-line .vi-price-note {
+  color: var(--vi-muted);
+  font-size: 0.8rem;
+}
+
+/* ===== Multi-cabang: dropdown profile ===== */
+.navbar-vinsight .vi-cabang-aktif {
+  font-size: 11px;
+  opacity: 0.8;
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.vi-menu-cabang {
+  min-width: 270px;
+  max-height: 70vh;
+  overflow-y: auto;
+}
+.vi-menu-cabang form {
+  margin: 0;
+}
+.vi-menu-cabang .vi-cabang-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+  text-align: left;
+}
+.vi-menu-cabang .vi-cabang-nama {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.vi-menu-cabang .vi-cabang-item-aktif {
+  font-weight: 600;
+  cursor: default;
+}
+.vi-badge-pro {
+  background-color: var(--vi-accent) !important;
+  color: var(--vi-primary-dark) !important;
+}
+
+/* ========================================================================
+   VInsight — Minimal Neo-Brutalism
+   Visual direction: paper + subtle grain + ink borders + hard shadows.
+   ======================================================================== */
+:root {
+  --vi-primary: #004aad;
+  --vi-primary-rgb: 0, 74, 173;
+  --vi-primary-dark: #00347d;
+  --vi-primary-light: #e8f0fb;
+  --vi-accent: #ffa51f;
+  --vi-accent-rgb: 255, 165, 31;
+  --vi-accent-dark: #d98800;
+  --vi-accent-light: #fff1d6;
+  --vi-success: #2e7d32;
+  --vi-success-light: #e7f1e7;
+  --vi-danger: #c62828;
+  --vi-ink: #111111;
+  --vi-text: #191919;
+  --vi-muted: #66645f;
+  --vi-line: #111111;
+  --vi-line-soft: #d8d5cc;
+  --vi-surface: #ffffff;
+  --vi-surface-2: #f0eee7;
+  --vi-bg: #f4f3ee;
+  --vi-radius: 6px;
+  --vi-shadow-sm: 3px 3px 0 #111111;
+  --vi-shadow-md: 5px 5px 0 #111111;
+  --vi-shadow-lg: 7px 7px 0 #111111;
+  --vi-font: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI",
+    sans-serif;
+  --bs-body-bg: var(--vi-bg);
+  --bs-body-color: var(--vi-text);
+  --bs-border-color: var(--vi-line-soft);
+  --bs-border-radius: 6px;
+  --bs-border-radius-sm: 5px;
+  --bs-border-radius-lg: 7px;
+}
+
+html {
+  background: var(--vi-bg);
+}
+body {
+  position: relative;
+  background: var(--vi-bg) !important;
+  color: var(--vi-text);
+}
+
+/* Very subtle paper grain: visible only on close inspection. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0.075;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.28'/%3E%3C/svg%3E");
+  mix-blend-mode: multiply;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  color: var(--vi-ink);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+.text-muted {
+  color: var(--vi-muted) !important;
+}
+
+/* Navbar */
+.navbar-vinsight {
+  background: var(--vi-ink) !important;
+  border-bottom: 2px solid var(--vi-ink);
+  box-shadow: 0 4px 0 var(--vi-accent);
+  margin-bottom: 1.1rem;
+}
+.navbar-vinsight .nav-link {
+  font-weight: 700;
+  border-radius: 4px;
+  margin: 0 2px;
+}
+.navbar-vinsight .nav-link:hover,
+.navbar-vinsight .nav-link.active,
+.navbar-vinsight .dropdown-toggle:hover {
+  color: var(--vi-accent) !important;
+}
+.navbar-vinsight .navbar-brand {
+  font-weight: 800;
+}
+.vi-avatar {
+  border-radius: 4px;
+  background: var(--vi-accent);
+  color: var(--vi-ink);
+  border: 2px solid var(--vi-ink);
+}
+
+/* Dropdowns */
+.dropdown-menu {
+  border: 2px solid var(--vi-ink) !important;
+  border-radius: 5px !important;
+  box-shadow: 5px 5px 0 var(--vi-ink) !important;
+  padding: 0.35rem !important;
+}
+.dropdown-item {
+  border-radius: 3px;
+  font-weight: 600;
+}
+.dropdown-item:hover,
+.dropdown-item:focus {
+  background: var(--vi-primary-light) !important;
+  color: var(--vi-primary-dark) !important;
+}
+
+/* Cards */
+.card {
+  background: var(--vi-surface) !important;
+  border: 2px solid var(--vi-ink) !important;
+  border-radius: var(--vi-radius) !important;
+  box-shadow: var(--vi-shadow-md);
+}
+.card-header {
+  background: var(--vi-surface) !important;
+  border-bottom: 2px solid var(--vi-ink) !important;
+  color: var(--vi-ink) !important;
+}
+.vi-card-hover {
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.vi-card-hover:hover,
+.vi-card-hover:focus-within {
+  transform: translate(2px, 2px);
+  border-color: var(--vi-ink) !important;
+  box-shadow: 3px 3px 0 var(--vi-ink) !important;
+}
+
+/* Tables: strong outer frame, lighter internal dividers. */
+.table-responsive {
+  border: 2px solid var(--vi-ink);
+  border-radius: 6px;
+  background: #fff;
+}
+.table {
+  --bs-table-border-color: var(--vi-line-soft);
+  --bs-table-hover-bg: #f7f6f1;
+  margin-bottom: 0;
+}
+.table > :not(caption) > * > * {
+  padding: 0.85rem 1rem;
+}
+.table-light th,
+.table thead th {
+  background: var(--vi-ink) !important;
+  color: #fff !important;
+  border-color: var(--vi-ink) !important;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+.table tbody tr:hover {
+  background: #f7f6f1;
+}
+
+/* Forms */
+.form-control,
+.form-select,
+input,
+select,
+textarea {
+  border: 2px solid var(--vi-ink) !important;
+  border-radius: 5px !important;
+  background: #fff !important;
+  color: var(--vi-ink) !important;
+  box-shadow: 3px 3px 0 transparent;
+}
+.form-control:focus,
+.form-select:focus,
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--vi-primary) !important;
+  box-shadow: 3px 3px 0 var(--vi-primary) !important;
+  outline: none;
+}
+.form-label {
+  color: var(--vi-ink);
+  font-weight: 800;
+}
+.input-group-text {
+  border: 2px solid var(--vi-ink);
+  background: var(--vi-surface-2);
+  color: var(--vi-ink);
+}
+
+/* Buttons */
+.btn {
+  border: 2px solid var(--vi-ink) !important;
+  border-radius: 5px !important;
+  font-weight: 800;
+  box-shadow: 4px 4px 0 var(--vi-ink);
+  transition: transform 0.1s ease, box-shadow 0.1s ease,
+    background-color 0.1s ease;
+}
+.btn:hover {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 var(--vi-ink);
+}
+.btn:active {
+  transform: translate(4px, 4px);
+  box-shadow: 0 0 0 var(--vi-ink);
+}
+.btn-primary {
+  --bs-btn-bg: var(--vi-primary);
+  --bs-btn-border-color: var(--vi-ink);
+  --bs-btn-hover-bg: #003c8c;
+  --bs-btn-hover-border-color: var(--vi-ink);
+  --bs-btn-active-bg: #00347d;
+  --bs-btn-active-border-color: var(--vi-ink);
+  color: #fff;
+}
+.btn-secondary,
+.btn-outline-secondary {
+  background: #fff !important;
+  color: var(--vi-ink) !important;
+  border-color: var(--vi-ink) !important;
+}
+.btn-accent {
+  background: var(--vi-accent) !important;
+  color: var(--vi-ink) !important;
+  border-color: var(--vi-ink) !important;
+}
+.btn-danger {
+  background: var(--vi-danger) !important;
+  border-color: var(--vi-ink) !important;
+}
+.btn-netral {
+  background: #fff;
+  color: var(--vi-ink);
+  border: 2px solid var(--vi-ink);
+}
+
+/* Badges remain compact, but no soft-pill overload. */
+.badge {
+  border: 1.5px solid var(--vi-ink);
+  border-radius: 4px !important;
+  font-weight: 800;
+}
+.badge.bg-primary {
+  background: var(--vi-primary) !important;
+  color: #fff !important;
+}
+.badge.bg-success {
+  background: #ddeedb !important;
+  color: #1e5a24 !important;
+}
+.badge.bg-danger {
+  background: #f5d8d5 !important;
+  color: #8f211c !important;
+}
+.badge.bg-secondary {
+  background: #e6e3da !important;
+  color: var(--vi-ink) !important;
+}
+.badge.bg-warning {
+  background: var(--vi-accent) !important;
+  color: var(--vi-ink) !important;
+}
+
+/* KPI / price emphasis */
+.vi-kpi-num,
+.vi-harga {
+  color: var(--vi-ink);
+  font-weight: 800;
+}
+
+/* Segmented filters / tabs */
+.vi-seg {
+  padding: 3px;
+  border: 2px solid var(--vi-ink);
+  border-radius: 5px;
+  background: #fff;
+}
+.vi-seg a,
+.vi-seg button {
+  border-radius: 3px;
+  font-weight: 800;
+  color: var(--vi-ink);
+}
+.vi-seg .active {
+  background: var(--vi-ink);
+  color: #fff;
+  box-shadow: none;
+}
+.vi-tabs {
+  gap: 1.2rem;
+}
+.vi-tab {
+  border-bottom-width: 3px;
+  color: var(--vi-muted);
+  font-weight: 800;
+}
+.vi-tab.active {
+  color: var(--vi-ink);
+  border-bottom-color: var(--vi-accent);
+}
+
+/* Alerts / modals / pagination */
+.alert {
+  border: 2px solid var(--vi-ink);
+  border-radius: 5px;
+  box-shadow: 3px 3px 0 var(--vi-ink);
+}
+.modal-content {
+  border: 2px solid var(--vi-ink);
+  border-radius: 6px;
+  box-shadow: 7px 7px 0 var(--vi-ink);
+}
+.pagination .page-link {
+  border: 2px solid var(--vi-ink);
+  border-radius: 4px !important;
+  font-weight: 800;
+  color: var(--vi-ink);
+}
+.pagination .page-item.active .page-link {
+  background: var(--vi-ink);
+  border-color: var(--vi-ink);
+  color: #fff;
+}
+
+/* Dropzone / upload */
+.dropzone {
+  border: 2px dashed var(--vi-ink) !important;
+  border-radius: 5px !important;
+  background: #faf9f4;
+}
+.fileinfo {
+  border: 2px solid var(--vi-ink);
+  border-radius: 5px;
+  background: #fff;
+}
+
+/* Common soft panels become paper blocks rather than rounded SaaS tiles. */
+.feature,
+.cta-box,
+.total-row,
+.metric,
+.fileinfo {
+  border: 2px solid var(--vi-ink);
+  border-radius: 5px;
+  box-shadow: 3px 3px 0 var(--vi-ink);
+}
+.metric {
+  background: #fff;
+}
+
+/* Links */
+a {
+  color: var(--vi-primary);
+}
+a:hover {
+  color: var(--vi-primary-dark);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn,
+  .vi-card-hover {
+    transition: none !important;
+  }
+}
+
+
+/* ========================================================================
+   Penyempurnaan tampilan profesional (tetap neo-brutalist)
+   Hierarki: kartu & tombol utama = bayangan penuh; elemen kecil = ringan.
+   ======================================================================== */
+:root { --vi-gap: 1.5rem; }
+
+/* Ritme jarak antar bagian */
+.card.mb-4, .row.mb-4, .mb-4 { margin-bottom: var(--vi-gap) !important; }
+.card-body { padding: 1.25rem 1.4rem; }
+.card-header { padding: .9rem 1.4rem; font-weight: 800; }
+
+/* Navbar: penanda menu aktif */
+.navbar-vinsight .nav-link { position: relative; }
+.navbar-vinsight .nav-link.active { color: #fff !important; }
+.navbar-vinsight .nav-link.active::after {
+  content: ""; position: absolute; left: .75rem; right: .75rem; bottom: 2px;
+  height: 3px; background: var(--vi-accent); border-radius: 2px;
+}
+@media (max-width: 991.98px) {
+  .navbar-vinsight .nav-link.active::after { right: auto; width: 28px; bottom: 0; }
+}
+
+/* Kartu ringkasan dashboard */
+.vi-hl { border-left-width: 8px !important; }
+.vi-chip {
+  display: inline-flex; align-items: center; gap: .4rem;
+  border: 1.5px solid var(--vi-ink); border-radius: 4px;
+  box-shadow: 2px 2px 0 var(--vi-ink);
+  padding: .3rem .7rem; font-size: .82rem; font-weight: 700; color: var(--vi-ink);
+}
+.vi-chip .bi { font-size: .9rem; color: var(--vi-primary); }
+.vi-chip-up   .vi-chip-arrow { color: #1f7a3a; font-weight: 800; }
+.vi-chip-down .vi-chip-arrow { color: #c62828; font-weight: 800; }
+.vi-chip-up   { background: #f1f9f2; }
+.vi-chip-down { background: #fef5f4; }
+
+/* Kartu KPI */
+.vi-kpi-card { border-top: 6px solid var(--vi-primary) !important; }
+.vi-kpi-label { font-size: .82rem; font-weight: 700; color: var(--vi-muted); margin-bottom: .35rem; }
+.vi-kpi-card .h4 { font-size: 1.75rem; }
+.vi-kpi-num { font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.vi-delta { border: 1.5px solid var(--vi-ink); border-radius: 4px; font-weight: 800; }
+
+/* Tabel: header biru tua VInsight, bukan hitam pekat */
+.table-light th, .table thead th {
+  background: var(--vi-primary-dark) !important;
+  border-color: var(--vi-primary-dark) !important;
+  text-transform: none; letter-spacing: .01em; font-size: .8rem; font-weight: 700;
+}
+.table tbody tr { transition: background-color .12s ease; }
+.table tbody tr:hover { background: #eef4fc; }
+.table td.text-end, .table th.text-end { font-variant-numeric: tabular-nums; }
+
+/* Form: lebih tipis, fokus biru jelas */
+.form-control, .form-select, input:not([type=checkbox]):not([type=radio]):not([type=hidden]), select, textarea {
+  border-width: 1.5px !important;
+}
+.form-label { font-weight: 700; font-size: .875rem; }
+
+/* Elemen kecil pakai bayangan ringan */
+.badge { box-shadow: none; border-width: 1.5px; }
+.vi-seg { border-width: 1.5px; box-shadow: 2px 2px 0 var(--vi-ink); }
+.pagination .page-link { border-width: 1.5px; }
+
+/* Pengaman mobile: elemen yang kebetulan melebihi lebar layar tidak membuat
+   browser HP memperkecil halaman (tampak seperti tampilan desktop). */
+html, body { overflow-x: hidden; }

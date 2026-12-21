@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Simulasikan dampak harga, diskon, dan penjualan terhadap profit usaha.">
+  <title>Business Case Simulator · VInsight</title>
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/logo-icon.png') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    :root{--ink:#172b4d;--muted:#66758b;--line:#e4eaf2;--blue:#0756b5;--pale:#f4f7fb}
+    body{background:#f5f7fb;color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+    .shell{max-width:1180px}.topbar{background:#073b78;color:white}
+    .brand{font-weight:800;letter-spacing:.12em}.eyebrow{font-size:.72rem;letter-spacing:.14em;font-weight:800;color:#8fb9ed}
+    .hero{background:linear-gradient(120deg,#073b78,#0756b5);color:#fff;border-radius:22px;padding:30px}
+    .panel{background:white;border:1px solid var(--line);border-radius:18px;box-shadow:0 8px 26px rgba(25,55,90,.045)}
+    .metric{background:var(--pale);border:1px solid var(--line);border-radius:14px;padding:16px;height:100%}
+    .metric small{color:var(--muted);display:block}.metric strong{font-size:clamp(1.1rem,2vw,1.55rem);font-weight:800}
+    .form-label{font-size:.85rem;font-weight:700}.form-control{border-color:#d8e0eb;padding:.7rem .8rem}
+    .form-control:focus{border-color:#6aa6e8;box-shadow:0 0 0 .2rem rgba(7,86,181,.12)}
+    .btn-primary{background:#0756b5;border-color:#0756b5}.btn-primary:hover{background:#06458f}
+    .result-positive{color:#16804a}.result-negative{color:#bd3b3b}.result-neutral{color:#0756b5}
+    .bar-track{height:11px;background:#edf1f6;border-radius:99px;overflow:hidden}.bar-fill{height:100%;border-radius:99px;background:#0b75cf}
+    .bar-fill.alt{background:#22a06b}.pill{background:#e9f3ff;color:#0756b5;border-radius:99px;padding:5px 10px;font-size:.75rem;font-weight:800}
+    .foot{color:var(--muted);font-size:.8rem}
+    @media(max-width:575px){.hero{padding:22px}.panel{border-radius:14px}}
+  </style>
+</head>
+<body>
+<header class="topbar py-3">
+  <div class="container shell d-flex align-items-center justify-content-between">
+    <div class="brand">VINSIGHT <span class="fw-normal opacity-75">/ BUSINESS CASE</span></div>
+    <a class="btn btn-sm btn-outline-light" href="/">Kembali ke VInsight</a>
+  </div>
+</header>
+<main class="container shell py-4 py-lg-5">
+  <section class="hero mb-4 mb-lg-5">
+    <div class="eyebrow mb-2">BUSINESS INTELLIGENCE · INTERACTIVE DEMO</div>
+    <div class="row align-items-end g-3">
+      <div class="col-lg-8">
+        <h1 class="display-6 fw-bold mb-2">Uji keputusan bisnis sebelum diterapkan.</h1>
+        <p class="mb-0 opacity-75">Ubah harga, biaya, diskon, dan asumsi penjualan. Lihat dampaknya pada omzet, margin, dan estimasi laba.</p>
+      </div>
+      <div class="col-lg-4 text-lg-end">
+        <span class="pill">DATA SIMULASI TERPISAH</span>
+        <div class="small opacity-75 mt-2">{{ case.business_name }} · {{ case.period_label }}</div>
+      </div>
+    </div>
+  </section>
+
+  {% if error %}
+  <div class="alert alert-warning" role="alert">{{ error }} Nilai contoh ditampilkan kembali.</div>
+  {% endif %}
+
+  <div class="row g-4">
+    <section class="col-lg-5">
+      <div class="panel p-3 p-lg-4">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          <div><div class="eyebrow text-primary">01 / INPUT</div><h2 class="h5 fw-bold mb-0">Asumsi usaha</h2></div>
+          <span class="pill">Bisa diubah</span>
+        </div>
+        <form method="get" action="{{ url_for('business_case.index') }}">
+          <div class="mb-3">
+            <label class="form-label" for="price">Harga jual per unit (Rp)</label>
+            <input class="form-control" type="number" id="price" name="price" min="1" step="500" value="{{ inputs.price }}" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="hpp">HPP per unit (Rp)</label>
+            <input class="form-control" type="number" id="hpp" name="hpp" min="0" step="500" value="{{ inputs.hpp }}" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="monthly_units">Penjualan per bulan (unit)</label>
+            <input class="form-control" type="number" id="monthly_units" name="monthly_units" min="0" step="10" value="{{ inputs.monthly_units }}" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="fixed_costs">Biaya tetap per bulan (Rp)</label>
+            <input class="form-control" type="number" id="fixed_costs" name="fixed_costs" min="0" step="50000" value="{{ inputs.fixed_costs }}" required>
+          </div>
+          <div class="row g-3">
+            <div class="col-6">
+              <label class="form-label" for="discount_percent">Diskon skenario (%)</label>
+              <input class="form-control" type="number" id="discount_percent" name="discount_percent" min="0" max="80" step="1" value="{{ inputs.discount_percent }}" required>
+            </div>
+            <div class="col-6">
+              <label class="form-label" for="sales_uplift_percent">Asumsi kenaikan penjualan (%)</label>
+              <input class="form-control" type="number" id="sales_uplift_percent" name="sales_uplift_percent" min="0" max="300" step="1" value="{{ inputs.sales_uplift_percent }}" required>
+            </div>
+          </div>
+          <div class="d-flex gap-2 mt-4">
+            <button class="btn btn-primary flex-grow-1" type="submit">Hitung skenario</button>
+            <a class="btn btn-outline-secondary" href="{{ url_for('business_case.index') }}">Reset</a>
+          </div>
+        </form>
+        <p class="foot mt-3 mb-0">Perubahan input tidak disimpan ke database. Angka hanya diproses untuk permintaan halaman ini.</p>
+      </div>
+    </section>
+
+    <section class="col-lg-7">
+      <div class="panel p-3 p-lg-4 mb-4">
+        <div class="eyebrow text-primary">02 / HASIL</div>
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+          <h2 class="h5 fw-bold mb-0">Perbandingan bulanan</h2>
+          <span class="pill">Baseline vs skenario</span>
+        </div>
+        {% set max_revenue = [result.baseline.revenue, result.scenario.revenue, 1]|max %}
+        <div class="mb-3">
+          <div class="d-flex justify-content-between small mb-1"><span class="fw-semibold">Omzet baseline</span><span>Rp {{ "{:,.0f}".format(result.baseline.revenue).replace(",", ".") }}</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width:{{ (result.baseline.revenue / max_revenue * 100)|round(1) }}%"></div></div>
+        </div>
+        <div class="mb-4">
+          <div class="d-flex justify-content-between small mb-1"><span class="fw-semibold">Omzet skenario</span><span>Rp {{ "{:,.0f}".format(result.scenario.revenue).replace(",", ".") }}</span></div>
+          <div class="bar-track"><div class="bar-fill alt" style="width:{{ (result.scenario.revenue / max_revenue * 100)|round(1) }}%"></div></div>
+        </div>
+        <div class="row g-2">
+          <div class="col-6"><div class="metric"><small>Laba baseline</small><strong>Rp {{ "{:,.0f}".format(result.baseline.profit).replace(",", ".") }}</strong><small>Margin {{ "%.1f"|format(result.baseline.margin) }}%</small></div></div>
+          <div class="col-6"><div class="metric"><small>Laba skenario</small><strong>Rp {{ "{:,.0f}".format(result.scenario.profit).replace(",", ".") }}</strong><small>Margin {{ "%.1f"|format(result.scenario.margin) }}%</small></div></div>
+          <div class="col-12"><div class="metric d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div><small>Perubahan laba</small><strong class="{{ 'result-positive' if result.verdict == 'positive' else ('result-negative' if result.verdict == 'negative' else 'result-neutral') }}">{{ '+' if result.delta_profit > 0 else ('−' if result.delta_profit < 0 else '') }}Rp {{ "{:,.0f}".format(result.delta_profit|abs).replace(",", ".") }}</strong></div>
+            <span class="pill">{{ result.verdict|upper }}</span>
+          </div></div>
+        </div>
+      </div>
+
+      <div class="panel p-3 p-lg-4 mb-4">
+        <div class="eyebrow text-primary">03 / INTERPRETASI</div>
+        <h2 class="h5 fw-bold">Apa artinya?</h2>
+        <p class="mb-3">{{ result.insight }}</p>
+        <div class="row g-3 small">
+          <div class="col-6"><span class="text-secondary">Estimasi unit baseline</span><div class="fw-bold">{{ "{:,.0f}".format(result.baseline.units).replace(",", ".") }} unit</div></div>
+          <div class="col-6"><span class="text-secondary">Estimasi unit skenario</span><div class="fw-bold">{{ "{:,.0f}".format(result.scenario.units).replace(",", ".") }} unit</div></div>
+          <div class="col-6"><span class="text-secondary">Harga setelah diskon</span><div class="fw-bold">Rp {{ "{:,.0f}".format(result.scenario.unit_price).replace(",", ".") }}</div></div>
+          <div class="col-6"><span class="text-secondary">Unit minimum impas skenario</span><div class="fw-bold">{{ "{:,.0f}".format(result.scenario.break_even_units).replace(",", ".") if result.scenario.break_even_units is not none else "Tidak tercapai" }} unit</div></div>
+        </div>
+      </div>
+      <div class="alert alert-info small mb-0">
+        <strong>Batas interpretasi:</strong> kenaikan penjualan adalah asumsi yang dimasukkan pengguna, bukan prediksi AI atau hasil historis. Hasil belum memperhitungkan pajak, biaya variabel lain, kapasitas produksi, dan perubahan perilaku pelanggan.
+      </div>
+    </section>
+  </div>
+  <footer class="foot text-center py-4">VInsight · Business Case Simulator · Demo publik · Tidak menyimpan input</footer>
+</main>
+</body>
+</html>

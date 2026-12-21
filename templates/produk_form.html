@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}{{ "Edit" if mode == "edit" else "Tambah" }} Produk - VInsight{% endblock %}
+{% block content %}
+<h3 class="mb-4">{{ "Edit Produk" if mode == "edit" else "Tambah Produk" }}</h3>
+
+{% if mode == "tambah" and sisa_kuota is not none %}
+<div class="small text-muted mb-3">
+  Sisa kuota produk (paket Free): <strong>{{ sisa_kuota }}</strong>.
+  <a href="{{ url_for('paket.index') }}" class="vi-link-aksi">Upgrade ke Pro</a> untuk produk tanpa batas.
+</div>
+{% endif %}
+
+<div class="card shadow-sm">
+  <div class="card-body">
+    {% if mode == "tambah" and sisa_kuota is not none and sisa_kuota <= 0 %}
+    <div class="alert alert-warning">
+      Jumlah produk paket Free sudah mencapai batas maksimal.
+      <a href="{{ url_for('paket.index') }}" class="vi-link-aksi">Upgrade ke Pro</a> untuk menambah produk lagi.
+    </div>
+    {% endif %}
+    <form method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="mb-3">
+        <label class="form-label">Nama Produk</label>
+        <input type="text" name="nama" class="form-control" value="{{ form.get('nama', '') }}" required>
+      </div>
+      {% set pilihan = form.get('kategori_pilihan', form.get('kategori', '')) or '' %}
+      <div class="mb-3">
+        <label class="form-label" for="kategoriPilihan">Kategori</label>
+        <select name="kategori_pilihan" id="kategoriPilihan" class="form-select" required>
+          <option value="">Pilih kategori</option>
+          {% for k in kategori_list %}
+          <option value="{{ k }}" {{ 'selected' if pilihan == k else '' }}>{{ k }}</option>
+          {% endfor %}
+          <option value="{{ kategori_lainnya }}" {{ 'selected' if pilihan == kategori_lainnya else '' }}>Lainnya…</option>
+        </select>
+        <input type="text" name="kategori_baru" id="kategoriBaru" class="form-control mt-2 d-none"
+               maxlength="100" placeholder="Tulis nama kategori baru"
+               value="{{ form.get('kategori_baru', '') }}">
+      </div>
+      <div class="row">
+        <div class="col-md-6 mb-3">
+          <label class="form-label">Harga Jual (Rp)</label>
+          <input type="text" id="hargaJualDisplay" class="form-control money-input"
+                 inputmode="numeric" autocomplete="off"
+                 value="{{ form.get('harga_jual', '') }}"  required>
+          <input type="hidden" name="harga_jual" id="hargaJualRaw" value="{{ form.get('harga_jual', '') }}">
+        </div>
+        <div class="col-md-6 mb-3">
+          <label class="form-label">HPP (Rp)</label>
+          <input type="text" id="hppDisplay" class="form-control money-input"
+                 inputmode="numeric" autocomplete="off"
+                 value="{{ form.get('hpp', '') }}"  required>
+          <input type="hidden" name="hpp" id="hppRaw" value="{{ form.get('hpp', '') }}">
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary" data-loading="Menyimpan..."
+              {{ 'disabled' if (mode == 'tambah' and sisa_kuota is not none and sisa_kuota <= 0) else '' }}>
+        Simpan
+      </button>
+      <a href="{{ url_for('produk.index') }}" class="btn btn-netral">Batal</a>
+    </form>
+  </div>
+</div>
+
+<script>
+  (function () {
+    var pilih = document.getElementById("kategoriPilihan");
+    var baru = document.getElementById("kategoriBaru");
+    if (!pilih || !baru) return;
+    function sinkron() {
+      var lainnya = pilih.value === "{{ kategori_lainnya }}";
+      baru.classList.toggle("d-none", !lainnya);
+      baru.required = lainnya;
+      if (lainnya) baru.focus();
+    }
+    pilih.addEventListener("change", sinkron);
+    // Jangan fokus otomatis saat halaman pertama dibuka (mis. setelah error validasi).
+    var lainnyaAwal = pilih.value === "{{ kategori_lainnya }}";
+    baru.classList.toggle("d-none", !lainnyaAwal);
+    baru.required = lainnyaAwal;
+  })();
+
+  // Input nominal Rupiah: langsung memakai titik sebagai pemisah ribuan
+  // dan tidak menggunakan type=number agar tidak ada tombol naik/turun.
+  (function () {
+    function onlyDigits(value) {
+      return String(value || '').replace(/\D/g, '');
+    }
+
+    function formatRupiahInput(value) {
+      var digits = onlyDigits(value);
+      if (!digits) return '';
+      digits = digits.replace(/^0+(?=\d)/, '');
+      return digits.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    }
+
+    function setup(displayId, rawId) {
+      var display = document.getElementById(displayId);
+      var raw = document.getElementById(rawId);
+      if (!display || !raw) return;
+
+      function sync() {
+        var digits = onlyDigits(display.value);
+        raw.value = digits;
+        display.value = formatRupiahInput(digits);
+      }
+
+      // Saat halaman edit/error dibuka, langsung tampilkan format 10.000.
+      sync();
+      display.addEventListener('input', sync);
+      display.addEventListener('paste', function () { setTimeout(sync, 0); });
+    }
+
+    setup('hargaJualDisplay', 'hargaJualRaw');
+    setup('hppDisplay', 'hppRaw');
+  })();
+</script>
+{% endblock %}

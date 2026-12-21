@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+{% block title %}Transaksi - VInsight{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h3 class="mb-0">Transaksi</h3>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('import_data.index') }}" class="btn btn-netral">Import Transaksi</a>
+    <a href="{{ url_for('kasir.index') }}" class="btn btn-primary"><i class="bi bi-lightning-charge"></i> Kasir Cepat</a>
+  </div>
+</div>
+
+<form method="get" action="{{ url_for('transaksi.index') }}" class="card shadow-sm mb-3">
+  <div class="card-body">
+    <div class="row g-2 align-items-end">
+      <div class="col-12 col-md-6 col-lg-3">
+        <label for="q" class="form-label small mb-1">Cari produk</label>
+        <div class="input-group">
+          <span class="input-group-text"><i class="bi bi-search"></i></span>
+          <input type="search" id="q" name="q" class="form-control" placeholder="Nama produk di transaksi" value="{{ q }}">
+        </div>
+      </div>
+      <div class="col-6 col-md-3 col-lg-2">
+        <label for="sort" class="form-label small mb-1">Urutkan</label>
+        <select id="sort" name="sort" class="form-select" onchange="this.form.submit()">
+          {% for kode, label in sort_opsi.items() %}
+          <option value="{{ kode }}" {{ "selected" if kode == sort }}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-6 col-md-3 col-lg-2">
+        <label for="sumber" class="form-label small mb-1">Sumber</label>
+        <select id="sumber" name="sumber" class="form-select" onchange="this.form.submit()">
+          <option value="">Semua</option>
+          <option value="manual" {{ "selected" if sumber == "manual" }}>Manual</option>
+          <option value="import" {{ "selected" if sumber == "import" }}>Import</option>
+        </select>
+      </div>
+      <div class="col-6 col-md-3 col-lg-2">
+        <label for="dari" class="form-label small mb-1">Dari tanggal</label>
+        <input type="date" id="dari" name="dari" class="form-control" value="{{ dari }}">
+      </div>
+      <div class="col-6 col-md-3 col-lg-2">
+        <label for="sampai" class="form-label small mb-1">Sampai tanggal</label>
+        <input type="date" id="sampai" name="sampai" class="form-control" value="{{ sampai }}">
+      </div>
+      <div class="col-12 col-lg-1 d-flex gap-2">
+        <button type="submit" class="btn btn-primary flex-grow-1" title="Terapkan" aria-label="Terapkan"><i class="bi bi-funnel"></i></button>
+        {% if ada_filter %}
+        <a href="{{ url_for('transaksi.index') }}" class="btn btn-netral" title="Reset filter" aria-label="Reset filter"><i class="bi bi-x-lg"></i></a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</form>
+
+<div class="card shadow-sm vi-table-wrap-desktop">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0 vi-table-aksi-sticky">
+      <thead class="table-light">
+        <tr>
+          <th>Tanggal</th>
+          <th>Produk</th>
+          <th>Sumber</th>
+          <th class="text-end">Total</th>
+          <th class="text-end">Profit</th>
+          <th class="text-end">Margin</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for t in transaksi_list %}
+        <tr class="vi-stagger-row" style="--vi-delay: {{ (loop.index0 * 0.04)|round(2) if loop.index0 < 12 else 0.44 }}s">
+          <td>{{ t.tanggal.strftime("%d-%m-%Y") }}</td>
+          <td>
+            {% if t.items %}
+              {{ t.items[0].produk.nama }}
+              {% if t.items|length > 1 %}
+                <span class="badge bg-light text-dark border">+{{ t.items|length - 1 }} lainnya</span>
+              {% endif %}
+            {% else %}
+              <span class="text-muted">-</span>
+            {% endif %}
+          </td>
+          <td><span class="badge bg-secondary">{{ t.source }}</span></td>
+          <td class="text-end">{{ t.total|rp }}</td>
+          <td class="text-end">{{ t.profit|rp }}</td>
+          <td class="text-end">{{ "%.1f"|format(t.margin_persen) }}%</td>
+          <td class="text-end text-nowrap">
+            <span class="vi-aksi-baris">
+              <a href="{{ url_for('transaksi.detail', transaksi_id=t.id) }}" class="vi-link-aksi">Detail</a>
+              {% if t.source == 'manual' %}<a href="{{ url_for('transaksi.struk', transaksi_id=t.id) }}" class="vi-link-aksi" target="_blank" rel="noopener">Struk</a>{% endif %}
+              <button type="button" class="vi-link-aksi vi-link-bahaya js-hapus"
+                      data-action="{{ url_for('transaksi.hapus', transaksi_id=t.id, page=pagination.page, **filter_args) }}"
+                      data-judul="Hapus transaksi"
+                      data-pesan="Transaksi tanggal {{ t.tanggal.strftime('%d-%m-%Y') }} senilai {{ t.total|rp }} akan dihapus.">Hapus</button>
+            </span>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="7" class="text-center py-5">
+            {% if ada_filter %}
+            <div class="text-muted mb-3">Tidak ada transaksi yang cocok dengan pencarian atau filter.</div>
+            <a href="{{ url_for('transaksi.index') }}" class="btn btn-netral"><i class="bi bi-x-lg"></i> Reset filter</a>
+            {% else %}
+            <div class="text-muted mb-1">Belum ada transaksi.</div>
+            <div class="text-muted small mb-3">
+              Transaksi membutuhkan produk. Belum punya produk?
+              <a href="{{ url_for('produk.tambah') }}">Tambah produk dulu</a>.
+            </div>
+            <a href="{{ url_for('kasir.index') }}" class="btn btn-primary"><i class="bi bi-lightning-charge"></i> Kasir Cepat</a>
+            <a href="{{ url_for('import_data.index') }}" class="btn btn-netral">Import Transaksi</a>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{# ---- Tampilan kartu untuk layar kecil (mobile) ---- #}
+<div class="vi-card-list">
+  {% for t in transaksi_list %}
+  <div class="vi-card-item vi-stagger-row" style="--vi-delay: {{ (loop.index0 * 0.04)|round(2) if loop.index0 < 12 else 0.44 }}s">
+    <div class="vi-card-title">
+      {% if t.items %}
+        {{ t.items[0].produk.nama }}
+        {% if t.items|length > 1 %}
+          <span class="badge bg-light text-dark border">+{{ t.items|length - 1 }} lainnya</span>
+        {% endif %}
+      {% else %}
+        <span class="text-muted">-</span>
+      {% endif %}
+    </div>
+    <div class="vi-card-row">
+      <span class="vi-card-label">Tanggal</span>
+      <span class="vi-card-value">{{ t.tanggal.strftime("%d-%m-%Y") }}</span>
+    </div>
+    <div class="vi-card-row">
+      <span class="vi-card-label">Sumber</span>
+      <span class="vi-card-value"><span class="badge bg-secondary">{{ t.source }}</span></span>
+    </div>
+    <div class="vi-card-row">
+      <span class="vi-card-label">Total</span>
+      <span class="vi-card-value">{{ t.total|rp }}</span>
+    </div>
+    <div class="vi-card-row">
+      <span class="vi-card-label">Profit</span>
+      <span class="vi-card-value">{{ t.profit|rp }}</span>
+    </div>
+    <div class="vi-card-row">
+      <span class="vi-card-label">Margin</span>
+      <span class="vi-card-value">{{ "%.1f"|format(t.margin_persen) }}%</span>
+    </div>
+    <div class="vi-card-actions">
+      <a href="{{ url_for('transaksi.detail', transaksi_id=t.id) }}" class="vi-link-aksi">Detail</a>
+      {% if t.source == 'manual' %}<a href="{{ url_for('transaksi.struk', transaksi_id=t.id) }}" class="vi-link-aksi" target="_blank" rel="noopener">Struk</a>{% endif %}
+      <button type="button" class="vi-link-aksi vi-link-bahaya js-hapus"
+              data-action="{{ url_for('transaksi.hapus', transaksi_id=t.id, page=pagination.page, **filter_args) }}"
+              data-judul="Hapus transaksi"
+              data-pesan="Transaksi tanggal {{ t.tanggal.strftime('%d-%m-%Y') }} senilai {{ t.total|rp }} akan dihapus.">Hapus</button>
+    </div>
+  </div>
+  {% else %}
+  <div class="card shadow-sm">
+    <div class="text-center py-5">
+      {% if ada_filter %}
+      <div class="text-muted mb-3">Tidak ada transaksi yang cocok dengan pencarian atau filter.</div>
+      <a href="{{ url_for('transaksi.index') }}" class="btn btn-netral"><i class="bi bi-x-lg"></i> Reset filter</a>
+      {% else %}
+      <div class="text-muted mb-1">Belum ada transaksi.</div>
+      <div class="text-muted small mb-3">
+        Transaksi membutuhkan produk. Belum punya produk?
+        <a href="{{ url_for('produk.tambah') }}">Tambah produk dulu</a>.
+      </div>
+      <a href="{{ url_for('kasir.index') }}" class="btn btn-primary"><i class="bi bi-lightning-charge"></i> Kasir Cepat</a>
+      <a href="{{ url_for('import_data.index') }}" class="btn btn-netral">Import Transaksi</a>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+{% include '_pagination.html' %}
+{% endblock %}

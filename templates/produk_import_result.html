@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Hasil Import Produk - VInsight{% endblock %}
+{% block content %}
+<h3 class="mb-4">Hasil Import Produk</h3>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <div class="text-muted small">Total Baris di File</div>
+        <div class="h4">{{ total_baris }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card shadow-sm border-success">
+      <div class="card-body">
+        <div class="text-muted small">Produk Baru</div>
+        <div class="h4 text-success">{{ jumlah_baru }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card shadow-sm border-primary">
+      <div class="card-body">
+        <div class="text-muted small">Produk Diperbarui</div>
+        <div class="h4 text-primary">{{ jumlah_update }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card shadow-sm {{ 'border-danger' if baris_error else '' }}">
+      <div class="card-body">
+        <div class="text-muted small">Baris Gagal</div>
+        <div class="h4 {{ 'text-danger' if baris_error else '' }}">{{ baris_error|length }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% if baris_error %}
+<div class="card shadow-sm mb-4">
+  <div class="card-header bg-danger text-white">Detail Baris Gagal</div>
+  <div class="table-responsive">
+    <table class="table mb-0">
+      <thead class="table-light">
+        <tr>
+          <th style="width: 100px;">No. Baris</th>
+          <th>Alasan</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for no_baris, alasan in baris_error %}
+        <tr>
+          <td>{{ no_baris }}</td>
+          <td>{{ alasan }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+<a href="{{ url_for('produk.import_form') }}" class="btn btn-netral">Import File Lain</a>
+<a href="{{ url_for('produk.index') }}" class="btn btn-primary">Lihat Daftar Produk</a>
+{% endblock %}

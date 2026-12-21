@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+{% block title %}Hasil Analisis Bundling - VInsight{% endblock %}
+{% from "_icons.html" import icon_check, icon_x, icon_eye %}
+{% block content %}
+<h3 class="mb-1">Hasil Analisis Bundling</h3>
+<p class="text-muted mb-3">Produk yang sering dibeli bersama, diurutkan dari hubungan yang paling kuat.</p>
+
+<div class="vi-steps mb-4">
+  <span class="vi-step is-done"><span class="vi-step-num"><i class="bi bi-check-lg"></i></span><span class="vi-step-label">Periksa data</span></span>
+  <span class="vi-step-line is-filled"></span>
+  <span class="vi-step is-done"><span class="vi-step-num"><i class="bi bi-check-lg"></i></span><span class="vi-step-label">Atur</span></span>
+  <span class="vi-step-line is-filled"></span>
+  <span class="vi-step is-active"><span class="vi-step-num">3</span><span class="vi-step-label">Hasil</span></span>
+</div>
+
+{% if not hasil %}
+<div class="card shadow-sm">
+  <div class="card-body text-center text-muted py-5">
+    Tidak ada rekomendasi untuk ditampilkan.
+    <div class="mt-2"><a href="{{ url_for('analisis.index') }}" class="btn btn-primary btn-sm">Jalankan Analisis Baru</a></div>
+  </div>
+</div>
+{% else %}
+
+<div class="row g-3">
+  {% for h in hasil %}
+  <div class="col-md-6">
+    <div class="card shadow-sm h-100 vi-card-hover {{ 'border-primary' if loop.first else '' }}">
+      <div class="card-body d-flex flex-column">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <h6 class="mb-0">
+            <i class="bi bi-boxes text-muted me-1"></i>
+            {% for p in h.produk_list %}<span class="badge bg-light text-dark border fw-normal me-1">{{ p.nama }}</span>{% endfor %}
+          </h6>
+          <span class="badge {{ 'bg-success' if h.label_kekuatan == 'Kuat' else ('bg-warning' if h.label_kekuatan == 'Sedang' else 'bg-secondary') }}">
+            {{ h.label_kekuatan }}
+          </span>
+        </div>
+        {% if loop.first %}
+        <span class="badge bg-primary align-self-start mb-2">Paling disarankan</span>
+        {% endif %}
+
+        <div class="vi-stat-row mb-3">
+          <div class="vi-stat">
+            <div class="vi-stat-val">{{ (h.rekom.support|float * 100)|idpersen }}</div>
+            <div class="vi-stat-lbl">Beli bersama</div>
+          </div>
+          <div class="vi-stat">
+            <div class="vi-stat-val">{{ (h.rekom.confidence|float * 100)|idpersen }}</div>
+            <div class="vi-stat-lbl">Ikut beli B</div>
+          </div>
+          <div class="vi-stat">
+            <div class="vi-stat-val">{{ "%.2f"|format(h.rekom.lift) }}</div>
+            <div class="vi-stat-lbl">Lift</div>
+          </div>
+        </div>
+
+        <div class="vi-price-line mb-2">
+          <span class="vi-price-old">{{ h.harga_normal|rp }}</span>
+          <span>&rarr;</span>
+          <span class="vi-price-new">{{ h.harga_bundle|rp }}</span>
+          <span class="vi-price-note">hemat {{ h.hemat|rp }}</span>
+        </div>
+
+        <div class="d-flex align-items-center gap-2 mb-3 small">
+          <span class="text-muted">Margin {{ h.margin_aktual|idpersen }}</span>
+          <span class="badge {{ 'bg-success' if h.status_margin == 'aman' else 'bg-warning' }}">
+            {{ 'Aman' if h.status_margin == 'aman' else 'Tipis' }}
+          </span>
+        </div>
+
+        <div class="small mb-3">
+          <span class="badge bg-{{ h.profit_badge }}">{{ h.profit_label }}</span>
+          {% if h.profit.status == 'rugi' %}
+          <span class="text-muted ms-1">Harga paket di bawah modal</span>
+          {% elif h.profit.transaksi_tambahan_impas %}
+          {% if h.profit.transaksi_tambahan_impas_tambah %}
+          <span class="text-muted ms-1">Butuh {{ h.profit.transaksi_tambahan_impas }}&ndash;{{ h.profit.transaksi_tambahan_impas_tambah }} tambahan pembeli paket supaya tidak rugi (tergantung pembeli baru atau pembeli lama yang menambah produk)</span>
+          {% elif h.profit.impas_tambah_mungkin == false %}
+          <span class="text-muted ms-1">Butuh minimal {{ h.profit.transaksi_tambahan_impas }} pembeli baru supaya tidak rugi. Jika tambahannya pembeli lama yang menambah produk, diskon ini tidak tertutup</span>
+          {% else %}
+          <span class="text-muted ms-1">Butuh minimal {{ h.profit.transaksi_tambahan_impas }} pembeli baru supaya tidak rugi</span>
+          {% endif %}
+          {% endif %}
+        </div>
+
+        <div class="mt-auto d-flex align-items-center">
+          <span class="vi-aksi-baris">
+            <form method="post" action="{{ url_for('rekomendasi.ubah_status', rekom_id=h.rekom.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="status" value="aktif">
+              <input type="hidden" name="next" value="{{ url_for('analisis.hasil') }}">
+              <button type="submit" class="vi-link-aksi vi-link-sukses" {{ "disabled" if h.rekom.status == "aktif" else "" }}>{{ icon_check() }} Aktifkan</button>
+            </form>
+            <form method="post" action="{{ url_for('rekomendasi.ubah_status', rekom_id=h.rekom.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="status" value="ditolak">
+              <input type="hidden" name="next" value="{{ url_for('analisis.hasil') }}">
+              <button type="submit" class="vi-link-aksi vi-link-bahaya" {{ "disabled" if h.rekom.status == "ditolak" else "" }}>{{ icon_x() }} Tolak</button>
+            </form>
+          </span>
+          <a href="{{ url_for('rekomendasi.detail', rekom_id=h.rekom.id) }}" class="vi-link-aksi ms-auto">{{ icon_eye() }} Detail</a>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="mt-3">
+  <a class="vi-link-aksi" data-bs-toggle="collapse" href="#detailAngkaBundling" role="button">Lihat detail angka</a>
+</div>
+<div class="collapse mt-2" id="detailAngkaBundling">
+  <div class="card shadow-sm">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Produk</th>
+            <th class="text-end">
+              Support
+              <i class="bi bi-info-circle text-muted small" style="cursor: help;"
+                 data-bs-toggle="tooltip" data-bs-placement="top"
+                 title="Persentase transaksi yang memuat semua produk ini bersamaan, dari seluruh transaksi."></i>
+            </th>
+            <th class="text-end">
+              Confidence
+              <i class="bi bi-info-circle text-muted small" style="cursor: help;"
+                 data-bs-toggle="tooltip" data-bs-placement="top"
+                 title="Peluang produk terakhir ikut dibeli ketika pelanggan sudah membeli produk lainnya di daftar ini."></i>
+            </th>
+            <th class="text-end">
+              Lift
+              <i class="bi bi-info-circle text-muted small" style="cursor: help;"
+                 data-bs-toggle="tooltip" data-bs-placement="top"
+                 title="Kekuatan hubungan dibanding jika dibeli acak. Lift di atas 1 = hubungan makin kuat."></i>
+            </th>
+            <th class="text-end">Harga Bundle</th>
+            <th class="text-end">Margin Bundle</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for h in hasil %}
+          <tr>
+            <td>{{ h.produk_list|map(attribute='nama')|join(' + ') }}</td>
+            <td class="text-end">{{ (h.rekom.support|float * 100)|idpersen }}</td>
+            <td class="text-end">{{ (h.rekom.confidence|float * 100)|idpersen }}</td>
+            <td class="text-end">{{ "%.2f"|format(h.rekom.lift) }}</td>
+            <td class="text-end">{{ h.harga_bundle|rp }}</td>
+            <td class="text-end">{{ h.margin_aktual|idpersen }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="mt-3">
+  <a href="{{ url_for('rekomendasi.index') }}" class="btn btn-primary">Lihat dan Kelola Semua Rekomendasi</a>
+  <a href="{{ url_for('analisis.index') }}" class="btn btn-netral">Jalankan Analisis Lagi</a>
+</div>
+{% endif %}
+{% endblock %}

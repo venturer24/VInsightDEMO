@@ -1,0 +1,33 @@
+# Python virtual environments
+.venv/
+venv/
+
+# Environment secrets and local settings
+.env
+.env.*
+.env.example
+
+# Python cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Tests and development files
+tests/
+.vscode/
+.idea/
+
+# Local backups
+_backup*/
+*.bak
+*.bak*
+*.backup
+
+# Local logs
+install-log.txt
+
+# Render deployment configuration
+render.yaml
+Procfile

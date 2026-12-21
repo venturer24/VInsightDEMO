@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Detail Transaksi - VInsight{% endblock %}
+{% block content %}
+{% if transaksi.source == 'manual' %}
+<style>
+  .struk-detail { font-family: "Courier New", Courier, monospace; color: var(--vi-ink, #000); }
+  .struk-detail .kertas {
+    width: 100%; max-width: 400px; margin: 0 auto; padding: 1.5rem 1.25rem;
+    background: #fff; color: #000; font-size: 14px; line-height: 1.45;
+    border: 1px solid var(--vi-line); border-radius: 6px; box-shadow: var(--vi-shadow-md);
+  }
+  .struk-detail .tengah { text-align: center; }
+  .struk-detail .tebal { font-weight: 700; }
+  .struk-detail .nama-usaha { font-size: 1.25em; font-weight: 700; text-transform: uppercase; word-break: break-word; }
+  .struk-detail .garis { border: 0; border-top: 1px dashed #000; margin: 8px 0; opacity: 1; }
+  .struk-detail .baris { display: flex; justify-content: space-between; gap: 8px; }
+  .struk-detail .baris > span:last-child { text-align: right; white-space: nowrap; }
+  .struk-detail .item-nama { word-break: break-word; }
+  .struk-detail .total { font-size: 1.2em; font-weight: 700; }
+</style>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h3 class="mb-0">Detail Transaksi</h3>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('transaksi.index') }}" class="btn btn-netral">Kembali</a>
+    <a href="{{ url_for('transaksi.struk', transaksi_id=transaksi.id, cetak=1) }}" class="btn btn-primary" target="_blank" rel="noopener"><i class="bi bi-printer"></i> Cetak Struk</a>
+  </div>
+</div>
+
+<div class="struk-detail">
+  {% include "_struk_isi.html" %}
+</div>
+
+{% else %}
+{# Transaksi hasil import tidak punya data struk: tampilkan ringkasan biasa. #}
+<h3 class="mb-4">Detail Transaksi</h3>
+
+<div class="card shadow-sm mb-3">
+  <div class="card-body">
+    <p><strong>Tanggal:</strong> {{ transaksi.tanggal.strftime("%d-%m-%Y") }}</p>
+    <p><strong>Sumber:</strong> <span class="badge bg-secondary">{{ transaksi.source }}</span></p>
+    <p><strong>Total Omzet:</strong> {{ transaksi.total|rp }}</p>
+    <p><strong>Total HPP:</strong> {{ transaksi.total_hpp|rp }}</p>
+    <p><strong>Profit:</strong> {{ transaksi.profit|rp }}</p>
+    <p class="mb-0"><strong>Margin:</strong> {{ "%.1f"|format(transaksi.margin_persen) }}%</p>
+  </div>
+</div>
+
+<div class="card shadow-sm">
+  <div class="table-responsive">
+    <table class="table mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Produk</th>
+          <th class="text-end">Qty</th>
+          <th class="text-end">Harga Satuan (saat itu)</th>
+          <th class="text-end">Subtotal</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in transaksi.items %}
+        <tr>
+          <td>{{ item.produk.nama }}</td>
+          <td class="text-end">{{ item.qty }}</td>
+          <td class="text-end">{{ item.harga_satuan|rp }}</td>
+          <td class="text-end">{{ item.subtotal|rp }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<a href="{{ url_for('transaksi.index') }}" class="btn btn-netral mt-3">Kembali</a>
+{% endif %}
+{% endblock %}

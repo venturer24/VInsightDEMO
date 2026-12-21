@@ -1,0 +1,206 @@
+{% extends "base.html" %}
+{% block title %}AI VInsight{% endblock %}
+
+{% block content %}
+<div class="container py-4 vi-ai-page">
+  <div class="vi-ai-head">
+    <div>
+      <h1 class="vi-ai-title">Tanya data bisnis Anda</h1>
+      <p class="vi-ai-subtitle">Jawaban disusun dari data dan analisis toko yang sedang aktif.</p>
+    </div>
+    <button class="btn btn-sm btn-outline-secondary" id="btnClear" type="button">
+      <i class="bi bi-arrow-counterclockwise"></i> Percakapan baru
+    </button>
+  </div>
+
+  <div class="vi-ai-chat card">
+    <div class="vi-ai-messages" id="chatMessages" aria-live="polite"></div>
+
+    <div class="vi-ai-chips" id="quickChips">
+      <button type="button" class="vi-ai-chip" data-question="Produk mana yang perlu dipromo saat ini?"><i class="bi bi-megaphone"></i> Produk perlu promo</button>
+      <button type="button" class="vi-ai-chip" data-question="Bundling produk apa yang direkomendasikan? Jelaskan support, confidence, dan lift-nya."><i class="bi bi-box-seam"></i> Ide bundling</button>
+      <button type="button" class="vi-ai-chip" data-question="Mengapa ada produk yang penjualannya menurun?"><i class="bi bi-graph-down-arrow"></i> Penjualan menurun</button>
+      <button type="button" class="vi-ai-chip" data-question="Berikan ringkasan kondisi bisnis saya berdasarkan data VInsight."><i class="bi bi-bar-chart-line"></i> Ringkasan bisnis</button>
+    </div>
+
+    <div class="vi-ai-composer">
+      <textarea id="aiQuestion" rows="1" maxlength="2000" aria-label="Pertanyaan"
+        placeholder="Tanyakan sesuatu tentang data bisnis Anda…"></textarea>
+      <button class="vi-ai-send" id="btnSend" type="button" aria-label="Kirim">
+        <i class="bi bi-arrow-up"></i>
+      </button>
+    </div>
+  </div>
+
+  <p class="vi-ai-note"><i class="bi bi-shield-check"></i> AI hanya membaca data toko aktif dan tidak mengubah data apa pun.</p>
+  {% if sisa_kuota is not none %}
+  <p class="vi-ai-note" id="aiKuota">
+    Sisa pertanyaan AI bulan ini (paket Free): <strong id="aiKuotaSisa">{{ sisa_kuota }}</strong> dari {{ batas_kuota }}.
+    <a href="{{ url_for('paket.index') }}">Upgrade ke Pro</a> untuk tanpa batas.
+  </p>
+  {% endif %}
+
+  <details class="vi-ai-impact" id="impactDetails">
+    <summary>Hasil promo &amp; bundling sebelumnya</summary>
+    <div id="impactPanel" class="pt-2"><div class="small text-muted">Memuat…</div></div>
+  </details>
+</div>
+
+<style>
+.vi-ai-page { max-width: 860px; }
+.vi-ai-head { display:flex; justify-content:space-between; align-items:flex-start; gap:1rem; margin-bottom:1.25rem; }
+.vi-ai-title { font-weight:900; letter-spacing:-.03em; margin:0; font-size:clamp(1.5rem,3.5vw,2rem); color:var(--vi-ink); }
+.vi-ai-subtitle { color:var(--vi-muted); margin:.25rem 0 0; }
+.vi-ai-chat { overflow:hidden; border:1.5px solid var(--vi-ink); border-radius:var(--vi-radius); box-shadow:4px 4px 0 var(--vi-ink); }
+.vi-ai-messages { height:min(56vh,520px); overflow:auto; padding:1.25rem; background:var(--vi-surface-2); }
+
+.vi-ai-welcome { height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:.6rem; color:var(--vi-muted); }
+.vi-ai-welcome-icon { width:48px; height:48px; display:grid; place-items:center; border-radius:14px; background:var(--vi-primary); color:#fff; font-size:1.25rem; }
+.vi-ai-welcome h2 { font-size:1.1rem; font-weight:800; color:var(--vi-ink); margin:0; }
+.vi-ai-welcome p { margin:0; max-width:380px; }
+
+.vi-ai-msg { display:flex; margin-bottom:.9rem; }
+.vi-ai-msg.user { justify-content:flex-end; }
+.vi-ai-bubble { max-width:86%; padding:.75rem 1rem; border-radius:14px; background:#fff; border:1px solid var(--vi-line); color:var(--vi-text); }
+.vi-ai-msg.user .vi-ai-bubble { background:var(--vi-primary); border-color:var(--vi-primary); color:#fff; border-bottom-right-radius:4px; }
+.vi-ai-msg.ai .vi-ai-bubble { border-bottom-left-radius:4px; }
+.vi-ai-msg-text { white-space:pre-wrap; line-height:1.55; }
+.vi-ai-facts { margin-top:.7rem; padding-top:.6rem; border-top:1px solid var(--vi-line); font-size:.85rem; color:var(--vi-muted); }
+.vi-ai-facts strong { display:block; margin-bottom:.2rem; color:var(--vi-ink); }
+.vi-ai-confidence { margin-top:.5rem; font-size:.78rem; color:var(--vi-muted); }
+.vi-ai-actions { margin-top:.7rem; display:flex; flex-wrap:wrap; gap:.4rem; }
+.vi-ai-action { display:inline-flex; align-items:center; gap:.4rem; padding:.35rem .7rem; border-radius:999px; background:var(--vi-primary-light); color:var(--vi-primary); font-size:.8rem; font-weight:700; text-decoration:none; }
+.vi-ai-action:hover { background:var(--vi-primary); color:#fff; }
+
+.vi-ai-chips { display:flex; gap:.5rem; padding:.7rem 1rem 0; overflow-x:auto; background:#fff; border-top:1px solid var(--vi-line); scrollbar-width:none; }
+.vi-ai-chips::-webkit-scrollbar { display:none; }
+.vi-ai-chip { flex:0 0 auto; display:inline-flex; align-items:center; gap:.4rem; border:1px solid var(--vi-line); background:#fff; color:var(--vi-text); border-radius:999px; padding:.4rem .8rem; font-size:.82rem; font-weight:600; }
+.vi-ai-chip .bi { color:var(--vi-primary); }
+.vi-ai-chip:hover { border-color:var(--vi-primary); background:var(--vi-primary-light); }
+.vi-ai-composer { display:flex; align-items:flex-end; gap:.6rem; padding:.7rem 1rem 1rem; background:#fff; }
+.vi-ai-composer textarea { flex:1; resize:none; max-height:140px; padding:.6rem .85rem; border:1px solid var(--vi-line); border-radius:12px; background:var(--vi-surface-2); }
+.vi-ai-composer textarea:focus { outline:2px solid var(--vi-primary); outline-offset:1px; background:#fff; }
+.vi-ai-send { width:44px; height:44px; flex:0 0 44px; display:grid; place-items:center; border:1.5px solid var(--vi-ink); border-radius:12px; background:var(--vi-accent); color:var(--vi-ink); box-shadow:2px 2px 0 var(--vi-ink); font-size:1.1rem; }
+.vi-ai-send:active { transform:translate(1px,1px); box-shadow:1px 1px 0 var(--vi-ink); }
+.vi-ai-send:disabled { opacity:.5; cursor:not-allowed; }
+.vi-ai-note { margin:.9rem 0 0; font-size:.8rem; color:var(--vi-muted); }
+.vi-ai-note .bi { color:var(--vi-success); }
+
+.vi-ai-impact { margin-top:1.25rem; padding:.7rem 1rem; border:1px solid var(--vi-line); border-radius:var(--vi-radius); background:#fff; }
+.vi-ai-impact summary { cursor:pointer; font-weight:700; color:var(--vi-ink); }
+.vi-ai-impact-item { padding:.65rem 0; border-top:1px solid var(--vi-line-soft); }
+.vi-ai-impact-title { font-weight:700; font-size:.88rem; }
+.vi-ai-impact-meta { font-size:.75rem; color:var(--vi-muted); margin-top:.1rem; }
+.vi-ai-impact-metrics { display:flex; flex-wrap:wrap; gap:.4rem; margin-top:.4rem; }
+.vi-ai-impact-metric { font-size:.75rem; font-weight:700; padding:.2rem .55rem; border-radius:999px; background:var(--vi-surface-2); }
+
+.vi-ai-loading { display:flex; gap:.35rem; align-items:center; color:var(--vi-muted); font-size:.85rem; }
+.vi-ai-loading span { width:7px; height:7px; border-radius:50%; background:var(--vi-primary); animation:viDot 1s infinite ease-in-out; }
+.vi-ai-loading span:nth-child(2){animation-delay:.12s}.vi-ai-loading span:nth-child(3){animation-delay:.24s}
+@keyframes viDot { 0%,80%,100%{transform:scale(.55);opacity:.35} 40%{transform:scale(1);opacity:1} }
+@media (prefers-reduced-motion:reduce){ .vi-ai-loading span{animation:none} }
+@media (max-width:575.98px){ .vi-ai-head{flex-direction:column} .vi-ai-bubble{max-width:94%} .vi-ai-messages{height:52vh} }
+</style>
+
+<script>
+(function () {
+  const messages = document.getElementById('chatMessages');
+  const input = document.getElementById('aiQuestion');
+  const send = document.getElementById('btnSend');
+  const clear = document.getElementById('btnClear');
+  let history = [];
+
+  const WELCOME = '<div class="vi-ai-welcome"><div class="vi-ai-welcome-icon"><i class="bi bi-stars"></i></div>' +
+    '<h2>Apa yang ingin Anda ketahui?</h2>' +
+    '<p>Pilih pertanyaan cepat di bawah, atau tanyakan tentang produk, bundling, dan promo Anda.</p></div>';
+
+  function showWelcome(){ messages.innerHTML = WELCOME; }
+  function esc(v){ const d=document.createElement('div'); d.textContent=v ?? ''; return d.innerHTML; }
+  function toBottom(){ messages.scrollTop = messages.scrollHeight; }
+  function clearWelcome(){ messages.querySelector('.vi-ai-welcome')?.remove(); }
+  function autosize(){ input.style.height='auto'; input.style.height=Math.min(input.scrollHeight,140)+'px'; }
+
+  function addMessage(role, text, facts){
+    clearWelcome();
+    const wrap=document.createElement('div'); wrap.className='vi-ai-msg '+role;
+    const bubble=document.createElement('div'); bubble.className='vi-ai-bubble';
+    bubble.innerHTML='<div class="vi-ai-msg-text">'+esc(text)+'</div>';
+    if(Array.isArray(facts) && facts.length){
+      bubble.innerHTML += '<div class="vi-ai-facts"><strong>Data pendukung</strong>'+facts.map(x=>'<div>• '+esc(x)+'</div>').join('')+'</div>';
+    }
+    wrap.appendChild(bubble); messages.appendChild(wrap); toBottom();
+  }
+
+  function addExtras(data){
+    const target=messages.lastElementChild?.querySelector('.vi-ai-bubble'); if(!target) return;
+    if(data.fallback){ const f=document.createElement('div'); f.className='vi-ai-confidence'; f.innerHTML='<i class="bi bi-info-circle"></i> <strong>Mode ringkas (AI sedang tidak tersedia)</strong>'+(data.fallback_reason?'<br><small>Penyebab: '+esc(data.fallback_reason)+'</small>':''); target.insertBefore(f, target.firstChild); }
+    if(data.grounding && data.grounding.numbers_verified===false){ const w=document.createElement('div'); w.className='vi-ai-confidence'; w.innerHTML='<i class="bi bi-exclamation-triangle"></i> Beberapa angka pada jawaban ini belum bisa dicocokkan dengan data Anda. Periksa kembali sebelum dipakai.'; target.appendChild(w); }
+    if(data.confidence_note){ const n=document.createElement('div'); n.className='vi-ai-confidence'; n.textContent=data.confidence_note; target.appendChild(n); }
+    if(Array.isArray(data.actionable_sources) && data.actionable_sources.length){
+      const box=document.createElement('div'); box.className='vi-ai-actions';
+      data.actionable_sources.forEach(s=>{
+        const a=document.createElement('a'); a.className='vi-ai-action'; a.href=s.url;
+        a.innerHTML='<i class="bi '+(s.type==='bundling'?'bi-box-seam':'bi-megaphone')+'"></i><span>Lihat '+esc(s.title)+'</span>';
+        box.appendChild(a);
+      });
+      target.appendChild(box);
+    }
+  }
+
+  function addLoading(){
+    clearWelcome();
+    const w=document.createElement('div'); w.className='vi-ai-msg ai'; w.id='aiLoading';
+    w.innerHTML='<div class="vi-ai-bubble"><div class="vi-ai-loading"><span></span><span></span><span></span><span class="ms-1">Menganalisis data…</span></div></div>';
+    messages.appendChild(w); toBottom();
+  }
+
+  async function ask(){
+    const q=input.value.trim(); if(!q || send.disabled) return;
+    addMessage('user',q);
+    history.push({role:'user', text:q}); history=history.slice(-8);
+    input.value=''; autosize(); send.disabled=true; addLoading();
+    try {
+      const r=await fetch('{{ url_for("ai_insight.chat") }}',{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':document.querySelector('meta[name="csrf-token"]').content},body:JSON.stringify({question:q,days:30,history:history})});
+      const j=await r.json(); document.getElementById('aiLoading')?.remove();
+      if(!r.ok || !j.ok) throw new Error(j.error || 'AI gagal memproses pertanyaan.');
+      if(typeof j.kuota_sisa==='number'){ const k=document.getElementById('aiKuotaSisa'); if(k) k.textContent=j.kuota_sisa; }
+      const d=j.data||{};
+      const text=d.answer || d.raw_response || 'Tidak ada jawaban dari AI.';
+      addMessage('ai', text, d.facts); addExtras(d);
+      history.push({role:'assistant', text:text}); history=history.slice(-8);
+    } catch(e){ document.getElementById('aiLoading')?.remove(); addMessage('ai','Maaf, AI belum dapat menjawab. '+e.message); }
+    finally { send.disabled=false; input.focus(); }
+  }
+
+  input.addEventListener('input', autosize);
+  input.addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ask();} });
+  send.addEventListener('click', ask);
+  clear.addEventListener('click',()=>{ history=[]; showWelcome(); input.focus(); });
+  document.querySelectorAll('.vi-ai-chip').forEach(b=>b.addEventListener('click',()=>{ input.value=b.dataset.question; autosize(); ask(); }));
+
+  let impactLoaded=false;
+  async function loadImpact(){
+    if(impactLoaded) return; impactLoaded=true;
+    const box=document.getElementById('impactPanel');
+    try {
+      const r=await fetch('{{ url_for("ai_insight.impact") }}?limit=6'); const j=await r.json();
+      if(!r.ok || !j.ok) throw new Error();
+      const items=j.data?.items||[];
+      if(!items.length){ box.innerHTML='<div class="small text-muted">Belum ada riwayat promo atau bundling yang tercatat.</div>'; return; }
+      box.innerHTML=items.map(it=>{
+        const m=[];
+        if(it.perubahan_qty_persen!=null) m.push('Qty '+it.perubahan_qty_persen+'%');
+        if(it.perubahan_omzet_persen!=null) m.push('Omzet '+it.perubahan_omzet_persen+'%');
+        if(it.perubahan_profit_persen!=null) m.push('Profit '+it.perubahan_profit_persen+'%');
+        return '<div class="vi-ai-impact-item"><div class="vi-ai-impact-title">'+esc((it.produk||[]).join(' + '))+'</div>'+
+          '<div class="vi-ai-impact-meta">'+(it.jenis==='bundling'?'Bundling':'Promo produk')+' · '+esc(it.periode.mulai)+' s/d '+esc(it.periode.selesai)+'</div>'+
+          '<div class="vi-ai-impact-metrics">'+m.map(x=>'<span class="vi-ai-impact-metric">'+esc(x)+'</span>').join('')+'</div></div>';
+      }).join('') + '<div class="small text-muted mt-2">Perbandingan sebelum dan sesudah bersifat deskriptif, bukan bukti sebab-akibat.</div>';
+    } catch(e){ box.innerHTML='<div class="small text-muted">Riwayat belum dapat dimuat.</div>'; }
+  }
+  document.getElementById('impactDetails').addEventListener('toggle',e=>{ if(e.target.open) loadImpact(); });
+
+  showWelcome();
+})();
+</script>
+{% endblock %}

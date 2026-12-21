@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Import Produk - VInsight{% endblock %}
+{% block content %}
+<h3 class="mb-4">Import Produk dari Excel/CSV</h3>
+
+{% if sisa_kuota is not none %}
+<div class="small text-muted mb-3">
+  Sisa kuota produk (paket Free): <strong>{{ sisa_kuota }}</strong>.
+  Hanya produk BARU yang mengurangi kuota ini — produk yang sudah ada dan diupdate lewat import tidak dihitung.
+  Kalau file ini akan menambah produk baru melebihi sisa kuota, seluruh file akan ditolak.
+  <a href="{{ url_for('paket.index') }}" class="vi-link-aksi">Upgrade ke Pro</a> untuk produk tanpa batas.
+</div>
+{% endif %}
+
+<div class="card shadow-sm mb-3">
+  <div class="card-body">
+    <h6>Format File</h6>
+    <p class="mb-2">File harus berformat <code>.csv</code>, <code>.xlsx</code>, atau <code>.xls</code>, dengan kolom berikut:</p>
+    <ul>
+      <li><strong>nama</strong> (wajib) — nama produk</li>
+      <li><strong>harga_jual</strong> (wajib) — angka, harga jual per unit</li>
+      <li><strong>hpp</strong> (wajib) — angka, harga pokok penjualan per unit (tidak boleh lebih besar dari harga_jual)</li>
+      <li><strong>kategori</strong> (opsional)</li>
+    </ul>
+    <p class="text-muted small mb-2">
+      Kalau nama produk di file <strong>sudah ada</strong> di data Produk Anda (sama persis, tidak peka huruf besar/kecil),
+      datanya akan <strong>diperbarui</strong> (kategori/harga/HPP) — bukan dibuat duplikat. Cocok juga dipakai untuk update harga massal.
+    </p>
+    <a href="{{ url_for('produk.import_template') }}" class="vi-link-aksi">
+      Unduh Contoh Template CSV
+    </a>
+  </div>
+</div>
+
+<div class="card shadow-sm">
+  <div class="card-body">
+    <form method="post" action="{{ url_for('produk.import_proses') }}" enctype="multipart/form-data">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="mb-3">
+        <label class="form-label">Pilih File</label>
+        <input type="file" name="file" class="form-control" accept=".csv,.xlsx,.xls" required>
+      </div>
+      <button type="submit" class="btn btn-primary" data-loading="Memproses...">Import Sekarang</button>
+      <a href="{{ url_for('produk.index') }}" class="btn btn-netral">Batal</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

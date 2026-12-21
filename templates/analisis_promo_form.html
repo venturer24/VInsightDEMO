@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+{% block title %}Analisis Promosi Otomatis - VInsight{% endblock %}
+{% block content %}
+<h3 class="mb-1">Analisis Promosi Otomatis</h3>
+<p class="text-muted mb-3">Temukan produk yang penjualannya melambat dan usulan diskonnya secara otomatis.</p>
+
+{% if sisa_kuota_promo is not none %}
+<div class="small text-muted mb-3">
+  Sisa kuota analisis promosi bulan ini (paket Free): <strong>{{ sisa_kuota_promo }}</strong>.
+  <a href="{{ url_for('paket.index') }}" class="vi-link-aksi">Upgrade ke Pro</a> untuk tanpa batas.
+</div>
+{% endif %}
+
+<div class="vi-steps mb-4">
+  <span class="vi-step {{ 'is-done' if kesiapan.siap else 'is-active' }}"><span class="vi-step-num">{% if kesiapan.siap %}<i class="bi bi-check-lg"></i>{% else %}1{% endif %}</span><span class="vi-step-label">Periksa data</span></span>
+  <span class="vi-step-line {{ 'is-filled' if kesiapan.siap else '' }}"></span>
+  <span class="vi-step {{ 'is-active' if kesiapan.siap else '' }}"><span class="vi-step-num">2</span><span class="vi-step-label">Atur</span></span>
+  <span class="vi-step-line"></span>
+  <span class="vi-step"><span class="vi-step-num">3</span><span class="vi-step-label">Hasil</span></span>
+</div>
+
+{# --- Panel Kesiapan Data ------------------------------------------------ #}
+<div class="card shadow-sm mb-3 {{ 'border-success' if kesiapan.siap else 'border-warning' }}">
+  <div class="card-body">
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+      <h6 class="mb-2">Kesiapan Data</h6>
+      <span class="badge {{ 'bg-success' if kesiapan.siap else 'bg-warning' }}">
+        {{ 'Siap' if kesiapan.siap else 'Data belum cukup' }}
+      </span>
+    </div>
+    <ul class="mb-0 small ps-3">
+      <li>
+        Total transaksi tercatat: <strong>{{ kesiapan.total_transaksi }}</strong>
+        {% if kesiapan.tanggal_awal and kesiapan.tanggal_akhir %}
+          (periode {{ kesiapan.tanggal_awal.strftime("%d-%m-%Y") }} &ndash; {{ kesiapan.tanggal_akhir.strftime("%d-%m-%Y") }})
+        {% endif %}
+      </li>
+    </ul>
+    {% if not kesiapan.siap %}
+    <div class="mt-2 small text-warning-emphasis">
+      Baru ada {{ kesiapan.total_transaksi }} transaksi tercatat, minimal dibutuhkan {{ kesiapan.minimal_transaksi }}.
+      <a href="{{ url_for('kasir.index') }}" class="vi-link-aksi">Input via Kasir Cepat</a>
+      &middot;
+      <a href="{{ url_for('import_data.index') }}" class="vi-link-aksi">Import Transaksi</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+{% if kosong == 'pola' %}
+<div class="card shadow-sm mb-3 border-warning">
+  <div class="card-body">
+    <h6 class="mb-1">Tidak ada produk lambat laku yang ditemukan</h6>
+    <p class="small text-muted mb-2">
+      Coba perpendek periode pembanding atau turunkan ambang penurunan, supaya lebih banyak produk yang tertangkap.
+    </p>
+    <form method="post" action="{{ url_for('analisis.promo_otomatis_jalankan') }}" class="d-inline">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="hari_window" value="14">
+      <input type="hidden" name="ambang_penurunan_persen" value="15">
+      <button type="submit" class="btn btn-sm btn-accent" data-loading="Menganalisis..."
+              {{ 'disabled' if (sisa_kuota_promo is not none and sisa_kuota_promo <= 0) else '' }}>Coba Periode 14 Hari &amp; Ambang 15%</button>
+    </form>
+  </div>
+</div>
+{% endif %}
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h6 class="mb-3">Atur Analisis</h6>
+        <form method="post" action="{{ url_for('analisis.promo_otomatis_jalankan') }}" id="form-analisis-promo">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="mb-3">
+            <label class="form-label">Panjang Periode Pembanding</label>
+            <select name="hari_window" class="form-select">
+              {% for hari in pilihan_hari_window %}
+              <option value="{{ hari }}" {{ 'selected' if hari == default_hari_window else '' }}>{{ hari }} hari</option>
+              {% endfor %}
+            </select>
+
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Ambang Penurunan</label>
+            <div class="input-group">
+              <span class="input-group-text">Dianggap lambat laku jika turun minimal</span>
+              <input type="number" step="1" min="5" max="95" name="ambang_penurunan_persen" class="form-control" value="{{ default_ambang_penurunan_persen }}">
+              <span class="input-group-text">%</span>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary" data-loading="Menganalisis..."
+                  {{ 'disabled' if (not kesiapan.siap or (sisa_kuota_promo is not none and sisa_kuota_promo <= 0)) else '' }}>
+            <i class="bi bi-play-fill"></i> Jalankan Analisis
+          </button>
+          {% if sisa_kuota_promo is not none and sisa_kuota_promo <= 0 %}
+          <div class="form-text text-danger">
+            Kuota analisis promosi bulan ini sudah habis. Upgrade ke Pro untuk melanjutkan.
+          </div>
+          {% endif %}
+
+        </form>
+      </div>
+    </div>
+
+    {% if ringkasan_terakhir %}
+    <div class="small text-muted mt-2">
+      Analisis terakhir: {{ ringkasan_terakhir.waktu.strftime("%d %b %Y, %H:%M") }},
+      {{ ringkasan_terakhir.total }} rekomendasi, {{ ringkasan_terakhir.pending }} belum ditinjau.
+      <a href="{{ url_for('rekomendasi.promo_produk_index') }}" class="vi-link-aksi">Lihat rekomendasi</a>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="col-lg-5">
+    <div class="card shadow-sm" style="background-color: var(--vi-primary-light);">
+      <div class="card-body">
+        <h6 class="mb-2">Cara membaca hasil</h6>
+        <p class="small mb-0">
+          Setiap kartu menunjukkan satu produk yang penjualannya turun dibanding periode sebelumnya,
+          seberapa mendesak (Tidak Laku Sama Sekali/Turun Tajam/Turun Sedang), dan usulan diskon yang
+          tetap menjaga margin minimum toko Anda.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="overlay-analisis-promo" class="position-fixed top-0 start-0 w-100 h-100 d-none"
+     style="background: rgba(15,39,66,0.9); z-index: 2000; overflow-y: auto;">
+  <div class="container py-5">
+    <div class="text-white text-center mb-4">
+      <div class="spinner-border spinner-border-sm mb-2" role="status"></div>
+      <div>Menganalisis {{ kesiapan.total_transaksi }} transaksi...</div>
+    </div>
+    <div class="row g-3">
+      {% for _ in range(2) %}
+      <div class="col-md-6">
+        <div class="vi-skel-card">
+          <div class="d-flex justify-content-between mb-3">
+            <div class="vi-skel" style="width: 55%; height: 1.1rem;"></div>
+            <div class="vi-skel" style="width: 25%; height: 1.1rem; border-radius: 999px;"></div>
+          </div>
+          <div class="vi-skel mb-2" style="width: 100%; height: 0.8rem;"></div>
+          <div class="vi-skel mb-3" style="width: 70%; height: 0.8rem;"></div>
+          <div class="vi-skel mb-3" style="width: 100%; height: 2.6rem;"></div>
+          <div class="d-flex gap-2">
+            <div class="vi-skel" style="width: 30%; height: 1.8rem; border-radius: 999px;"></div>
+            <div class="vi-skel" style="width: 30%; height: 1.8rem; border-radius: 999px;"></div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    var form = document.getElementById('form-analisis-promo');
+    var overlay = document.getElementById('overlay-analisis-promo');
+    if (form && overlay) {
+      form.addEventListener('submit', function () {
+        overlay.classList.remove('d-none');
+      });
+    }
+  })();
+</script>
+{% endblock %}

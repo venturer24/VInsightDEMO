@@ -1,0 +1,126 @@
+{% extends "base.html" %} {% block title %}Daftar UMKM - VInsight{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-7">
+    <div class="card vi-auth-card border-0 shadow-lg">
+      <div class="vi-auth-banner">
+        <img
+          src="{{ url_for('static', filename='img/logo-auth.png') }}"
+          alt="VInsight"
+          class="vi-logo-auth"
+        />
+      </div>
+      <div class="card-body p-4">
+        <h4 class="mb-3 text-center">Daftar UMKM Baru</h4>
+        <form method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <h6 class="text-muted">Data UMKM</h6>
+          <div class="mb-3">
+            <label class="form-label">Nama Usaha</label>
+            <input
+              type="text"
+              name="nama_usaha"
+              class="form-control"
+              value="{{ form.get('nama_usaha', '') }}"
+              required
+            />
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Kategori Usaha</label>
+            <input
+              type="text"
+              name="kategori"
+              class="form-control"
+              value="{{ form.get('kategori', '') }}"
+              placeholder="mis. Kuliner, Fashion, dsb."
+            />
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Margin Minimum yang Diinginkan (%)</label>
+            <input
+              type="number"
+              step="0.01"
+              name="margin_minimum"
+              class="form-control"
+              value="{{ form.get('margin_minimum', 0) }}"
+            />
+          </div>
+
+          <hr />
+          <h6 class="text-muted">Data Pemilik / Admin</h6>
+          <div class="mb-3">
+            <label class="form-label">Nama</label>
+            <input
+              type="text"
+              name="nama"
+              class="form-control"
+              value="{{ form.get('nama', '') }}"
+              required
+            />
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Email</label>
+            <input
+              type="email"
+              name="email"
+              class="form-control"
+              value="{{ form.get('email', '') }}"
+              required
+            />
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Password</label>
+            <div class="input-group">
+              <input
+                type="password"
+                name="password"
+                id="regPassword"
+                class="form-control"
+                required
+              />
+              <button
+                type="button"
+                class="btn btn-outline-secondary js-toggle-password"
+                data-target="regPassword"
+                tabindex="-1"
+                aria-label="Tampilkan password"
+              >
+                <i class="bi bi-eye"></i>
+              </button>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Konfirmasi Password</label>
+            <div class="input-group">
+              <input
+                type="password"
+                name="password_confirm"
+                id="regPasswordConfirm"
+                class="form-control"
+                required
+              />
+              <button
+                type="button"
+                class="btn btn-outline-secondary js-toggle-password"
+                data-target="regPasswordConfirm"
+                tabindex="-1"
+                aria-label="Tampilkan password"
+              >
+                <i class="bi bi-eye"></i>
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary w-100">Daftar</button>
+        </form>
+        <p class="text-center mt-3 mb-0">
+          Sudah punya akun? <a href="{{ url_for('auth.login') }}">Login</a>
+        </p>
+        <a href="{{ url_for('root') }}" class="btn btn-outline-primary w-100 mt-3 fw-semibold">
+          Kembali ke beranda
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

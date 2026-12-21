@@ -1,0 +1,179 @@
+{% extends "base.html" %} {% block title %}Detail Rekomendasi Promosi -
+VInsight{% endblock %} {% block content %}
+<h3 class="mb-4">Detail Rekomendasi Promosi Otomatis</h3>
+
+<div class="card shadow-sm mb-4">
+  <div class="card-body">
+    <div class="d-flex justify-content-between align-items-start mb-3">
+      <h5 class="mb-0">{{ rekom.produk.nama }}</h5>
+      <span class="badge bg-warning text-dark">Lambat Laku</span>
+    </div>
+
+    <div class="vi-stat-row mb-3">
+      <div class="vi-stat">
+        <div class="vi-stat-val text-danger">
+          &darr;{{ "%.1f"|format(rekom.penurunan_persen) }}%
+        </div>
+        <div class="vi-stat-lbl">Penjualan turun</div>
+      </div>
+      <div class="vi-stat">
+        <div class="vi-stat-val">{{ rekom.qty_periode_baru }}</div>
+        <div class="vi-stat-lbl">
+          pcs / {{ rekom.hari_window }} hari (dari {{
+          rekom.qty_periode_sebelumnya }})
+        </div>
+      </div>
+      <div class="vi-stat">
+        <div class="vi-stat-val">
+          {{ "%.1f"|format(rekom.rata_rata_qty_produk_lain) }}
+        </div>
+        <div class="vi-stat-lbl">Rata² produk lain</div>
+      </div>
+    </div>
+
+    <div class="vi-price-line mb-3">
+      <span class="vi-price-old">{{ rekom.produk.harga_jual|rp }}</span>
+      <span>&rarr;</span>
+      <span class="vi-price-new">{{ rekom.harga_setelah_diskon|rp }}</span>
+      <span class="vi-price-note"
+        >diskon {{ "%.1f"|format(rekom.diskon_persen_usulan) }}%</span
+      >
+    </div>
+
+
+    <div class="border rounded p-3 mb-3">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <strong>Apakah promo diskon ini untung?</strong>
+        <span class="badge bg-{{ profit.badge }}">{{ profit.label }}</span>
+      </div>
+      {% if profit.status == 'rugi' %}
+      <p class="small mb-1">Harga setelah diskon lebih rendah dari modal, jadi setiap produk yang terjual akan rugi.</p>
+      {% else %}
+      <p class="small mb-2">
+        Harga turun <strong>{{ (profit.margin_normal_unit - profit.margin_promo_unit)|rp }}</strong>, jadi untung tiap produk turun dari
+        <strong>{{ profit.margin_normal_unit|rp }}</strong> menjadi <strong>{{ profit.margin_promo_unit|rp }}</strong>.
+      </p>
+      <p class="small mb-2">
+        Supaya tidak rugi, produk ini perlu terjual <strong>minimal {{ profit.qty_impas }} pcs</strong>
+        dalam {{ rekom.hari_window }} hari (sekarang {{ rekom.qty_periode_baru }} pcs).
+      </p>
+      <p class="small mb-2">
+        Sebelumnya produk ini laku {{ profit.target_pulih }} pcs dalam {{ rekom.hari_window }} hari.
+        Kalau penjualan kembali ke angka itu, untung Anda
+        {{ 'bertambah' if profit.delta_profit_jika_pulih >= 0 else 'berkurang' }}
+        <strong>{{ profit.delta_profit_jika_pulih|abs|rp }}</strong>.
+      </p>
+      {% if profit.qty_prediksi is not none %}
+      <p class="small mb-2">
+        Dari hasil promo Anda sebelumnya, perkiraan terjual <strong>{{ profit.qty_prediksi }} pcs</strong>
+        (untung {{ 'bertambah' if profit.delta_profit_prediksi >= 0 else 'berkurang' }}
+        {{ profit.delta_profit_prediksi|abs|rp }}).
+      </p>
+      {% endif %}
+      {% endif %}
+      <div class="small text-muted">
+        {% if profit.elastisitas is not none %}
+        Perkiraan ini memakai {{ profit.sampel }} promo Anda yang sudah selesai.
+        {% else %}
+        Belum ada cukup riwayat promo untuk memperkirakan penjualan, jadi angka di atas adalah batas minimalnya saja.
+        {% endif %}
+      </div>
+    </div>
+    <div class="vi-card-row">
+      <span class="vi-card-label">Status</span>
+      <span class="vi-card-value">
+        <span
+          class="badge bg-{{ 'success' if rekom.status == 'aktif' else ('danger' if rekom.status == 'ditolak' else 'secondary') }}"
+        >
+          {{ rekom.status }}
+        </span>
+      </span>
+    </div>
+  </div>
+</div>
+
+{% if rekom.status == "aktif" %}
+<div class="card shadow-sm mb-4">
+  <div class="card-header">Catat Efektivitas Promo Baru</div>
+  <div class="card-body">
+    <p class="text-muted small">
+      Sistem akan otomatis membandingkan qty, jumlah transaksi, omzet &amp; profit produk ini,
+      antara periode promo dan periode sebelum promo (dengan panjang hari yang
+      sama).
+    </p>
+    <form
+      method="post"
+      action="{{ url_for('promo.produk_tambah', rekom_id=rekom.id) }}"
+    >
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="row">
+        <div class="col-md-6 mb-3">
+          <label class="form-label">Periode Mulai Promo</label>
+          <input
+            type="date"
+            name="periode_mulai"
+            class="form-control"
+            required
+          />
+        </div>
+        <div class="col-md-6 mb-3">
+          <label class="form-label">Periode Selesai Promo</label>
+          <input
+            type="date"
+            name="periode_selesai"
+            class="form-control"
+            required
+          />
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-md-6 mb-3">
+          <label class="form-label">Harga Promo yang Dipakai (Rp)</label>
+          <input
+            type="number"
+            name="harga_promo"
+            class="form-control"
+            min="0"
+            step="100"
+            {% if harga_usulan %}value="{{ harga_usulan|int }}"{% endif %}
+          />
+          <div class="form-text">
+            Sudah terisi harga usulan sistem. Ubah bila di lapangan Anda memakai
+            harga lain, atau kosongkan bila tidak ingin dicatat. Sistem akan
+            memperingatkan jika harganya di bawah modal atau margin minimum.
+          </div>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary">
+        <i class="bi bi-calculator"></i> Simpan &amp; Hitung
+      </button>
+    </form>
+  </div>
+</div>
+{% else %}
+<div class="alert alert-secondary">
+  Aktifkan rekomendasi ini dulu (status "aktif") dari halaman Rekomendasi
+  Promosi untuk bisa mencatat efektivitas promonya.
+</div>
+{% endif %}
+
+{% with mode='produk' %}{% include "_riwayat_efektivitas.html" %}{% endwith %}
+
+<a
+  href="{{ url_for('rekomendasi.promo_produk_index') }}"
+  class="btn btn-outline-secondary mt-3"
+  >Kembali ke Daftar Rekomendasi Promosi</a
+>
+
+<script>
+  (function () {
+    var baris = document.querySelectorAll(".vi-row-updated");
+    if (!baris.length) return;
+    setTimeout(function () {
+      baris.forEach(function (el) {
+        el.classList.add("vi-settled");
+      });
+    }, 1500);
+  })();
+</script>
+{% endblock %}

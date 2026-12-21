@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta property="og:title" content="Struk Digital {{ transaksi.label_struk }} - {{ umkm.nama_usaha }}">
+<meta property="og:url" content="{{ receipt_url|default("", true) }}">
+<title>Struk Digital {{ transaksi.label_struk }} - {{ umkm.nama_usaha }}</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f8;color:#172033;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}.wrap{max-width:480px;margin:0 auto;padding:18px 14px 32px}.card{background:#fff;border-radius:18px;padding:22px;box-shadow:0 8px 30px rgba(0,0,0,.07)}.brand{text-align:center;font-weight:800;font-size:20px}.muted{text-align:center;color:#667085;font-size:13px;margin-top:4px}.status{margin:18px 0;padding:12px;border-radius:12px;background:#eefbf3;color:#16794a;text-align:center;font-weight:700}.row{display:flex;justify-content:space-between;gap:14px;margin:9px 0;font-size:14px}.row span:last-child{text-align:right}.item{margin:13px 0}.item-name{font-weight:650}.item-meta{display:flex;justify-content:space-between;color:#667085;font-size:13px;margin-top:3px}.line{border:0;border-top:1px dashed #d0d5dd;margin:16px 0}.total{font-size:18px;font-weight:800}.saved{text-align:center;margin-top:18px;padding-top:15px;border-top:1px solid #eaecf0;color:#667085;font-size:12px}.actions{display:flex;gap:8px;margin-top:16px}.actions a{flex:1;text-align:center;text-decoration:none;padding:11px;border-radius:10px;border:1px solid #d0d5dd;color:#172033;font-weight:650}.actions a.primary{background:#004aad;color:#fff;border-color:#004aad}@media print{body{background:#fff}.wrap{padding:0}.card{box-shadow:none}}
+</style>
+</head>
+<body><main class="wrap"><section class="card">
+<div class="brand">{{ umkm.nama_usaha }}</div>
+<div class="muted">Struk Digital · {{ transaksi.label_struk }}</div>
+<div class="status">✓ Transaksi berhasil &amp; terverifikasi</div>
+<div class="row"><span>Tanggal</span><span>{{ transaksi.tanggal.strftime("%d-%m-%Y") }}{% if jam %} {{ jam }}{% endif %}</span></div>
+<hr class="line">
+{% for item in transaksi.items %}<div class="item"><div class="item-name">{{ item.produk.nama }}</div><div class="item-meta"><span>{{ item.qty }} × {{ item.harga_satuan|rp }}</span><span>{{ item.subtotal|rp }}</span></div></div>{% endfor %}
+<hr class="line">
+{% if transaksi.total_hemat and transaksi.total_hemat > 0 %}<div class="row"><span>Anda hemat</span><span>{{ transaksi.total_hemat|rp }}</span></div>{% endif %}
+<div class="row total"><span>TOTAL</span><span>{{ transaksi.total|rp }}</span></div>
+{% if transaksi.uang_diterima is not none %}<div class="row"><span>Tunai</span><span>{{ transaksi.uang_diterima|rp }}</span></div><div class="row"><span>Kembali</span><span>{{ transaksi.kembalian|rp }}</span></div>{% endif %}
+<div class="saved">Struk ini disimpan secara digital sehingga tidak perlu dicetak.<br>Terima kasih telah berbelanja.</div>
+<div class="actions"><a href="javascript:window.print()">Simpan / Cetak</a></div>
+</section></main></body></html>

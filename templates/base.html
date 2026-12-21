@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="csrf-token" content="{{ csrf_token() }}" />
+    <title>{% block title %}VInsight{% endblock %}</title>
+    <!-- VInsight favicon: uses the same logo shown in the navbar -->
+    <link
+      rel="icon"
+      type="image/png"
+      href="{{ url_for('static', filename='img/logo-icon.png') }}"
+    />
+    <link
+      rel="shortcut icon"
+      type="image/png"
+      href="{{ url_for('static', filename='img/logo-icon.png') }}"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="{{ url_for('static', filename='css/theme.css') }}"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    {% if current_user.is_authenticated and request.args.get("intro") == "1" %}
+    <!-- Neo-Brutalist VInsight login success transition -->
+    <div class="vi-login-success" id="viLoginSuccess" aria-live="polite">
+      <div class="vi-success-card">
+        <div class="vi-success-logo-wrap" aria-hidden="true">
+          <img
+            src="{{ url_for('static', filename='img/logo-icon.png') }}"
+            alt=""
+            class="vi-success-logo"
+          />
+          <!-- Duplicate of the ORIGINAL logo, clipped to the original eye pixels.
+               This creates the activation without changing the eye's shape/size. -->
+          <img
+            src="{{ url_for('static', filename='img/logo-eye-original.png') }}"
+            alt=""
+            class="vi-success-eye-pulse"
+            aria-hidden="true"
+          />
+        </div>
+        <div class="vi-success-kicker">VINSIGHT</div>
+        <h2>LOGIN BERHASIL</h2>
+        <p>Selamat datang kembali, <strong>{{ current_user.nama }}</strong>.</p>
+        <div class="vi-success-progress" aria-hidden="true"><span></span></div>
+      </div>
+      <span class="vi-success-block vi-success-block-1" aria-hidden="true"></span>
+      <span class="vi-success-block vi-success-block-2" aria-hidden="true"></span>
+      <span class="vi-success-block vi-success-block-3" aria-hidden="true"></span>
+      <span class="vi-success-line vi-success-line-1" aria-hidden="true"></span>
+    </div>
+    {% endif %}
+    {% if current_user.is_authenticated %}
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-vinsight" style="background:#004AAD !important; background-color:#004AAD !important;">
+      <div class="container">
+        <a class="navbar-brand vi-logo-chip">
+          <img
+            src="{{ url_for('static', filename='img/logo-icon.png') }}"
+            alt="VInsight"
+          />
+        </a>
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#navMenu"
+        >
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navMenu">
+          <ul class="navbar-nav me-auto">
+            <li class="nav-item">
+              <a class="nav-link{{ ' active' if (request.blueprint == 'dashboard') else '' }}" href="{{ url_for('dashboard.index') }}"
+                ><i class="bi bi-speedometer2"></i>Dashboard</a
+              >
+            </li>
+
+            <li class="nav-item dropdown">
+              <a
+                class="nav-link{{ ' active' if (request.blueprint == 'produk' or request.blueprint == 'transaksi' or request.blueprint == 'kasir') else '' }} dropdown-toggle"
+                href="#"
+                role="button"
+                data-bs-toggle="dropdown"
+                aria-expanded="false"
+              >
+                <i class="bi bi-boxes"></i>Operasional
+              </a>
+              <ul class="dropdown-menu">
+                <li>
+                  <a class="dropdown-item" href="{{ url_for('produk.index') }}"
+                    ><i class="bi bi-box-seam"></i>Produk</a
+                  >
+                </li>
+                <li>
+                  <a
+                    class="dropdown-item"
+                    href="{{ url_for('transaksi.index') }}"
+                    ><i class="bi bi-receipt"></i>Transaksi</a
+                  >
+                </li>
+                <li>
+                  <a
+                    class="dropdown-item"
+                    href="{{ url_for('kasir.index') }}"
+                    ><i class="bi bi-lightning-charge"></i>Kasir Cepat</a
+                  >
+                </li>
+              </ul>
+            </li>
+
+            <li class="nav-item dropdown">
+              <a
+                class="nav-link{{ ' active' if (request.blueprint == 'analisis' or request.blueprint == 'promo') else '' }} dropdown-toggle"
+                href="#"
+                role="button"
+                data-bs-toggle="dropdown"
+                aria-expanded="false"
+              >
+                <i class="bi bi-graph-up-arrow"></i>Analisis
+              </a>
+              <ul class="dropdown-menu">
+                <li>
+                  <a
+                    class="dropdown-item"
+                    href="{{ url_for('analisis.index') }}"
+                    ><i class="bi bi-boxes"></i>Bundling</a
+                  >
+                </li>
+                <li>
+                  <a
+                    class="dropdown-item"
+                    href="{{ url_for('analisis.promo_otomatis_index') }}"
+                    ><i class="bi bi-megaphone"></i>Promosi Otomatis</a
+                  >
+                </li>
+              </ul>
+            </li>
+
+            <li class="nav-item dropdown">
+              <a
+                class="nav-link{{ ' active' if (request.blueprint == 'rekomendasi') else '' }} dropdown-toggle"
+                href="#"
+                role="button"
+                data-bs-toggle="dropdown"
+                aria-expanded="false"
+              >
+                <i class="bi bi-lightbulb"></i>Rekomendasi
+              </a>
+              <ul class="dropdown-menu">
+                <li>
+                  <a
+                    class="dropdown-item"
+                    href="{{ url_for('rekomendasi.index') }}"
+                    ><i class="bi bi-boxes"></i>Bundling</a
+                  >
+                </li>
+                <li>
+                  <a
+                    class="dropdown-item"
+                    href="{{ url_for('rekomendasi.promo_produk_index') }}"
+                    ><i class="bi bi-megaphone"></i>Promosi</a
+                  >
+                </li>
+                <li>
+                  <a
+                    class="dropdown-item"
+                    href="{{ url_for('rekomendasi.riwayat_index') }}"
+                    ><i class="bi bi-clock-history"></i>Riwayat</a
+                  >
+                </li>
+              </ul>
+            </li>
+
+            <li class="nav-item">
+              <a class="nav-link{{ ' active' if (request.blueprint == 'ai_insight') else '' }}" href="{{ url_for('ai_insight.page') }}">
+                <i class="bi bi-stars"></i>AI VInsight
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link{{ ' active' if (request.blueprint == 'business_case') else '' }}" href="{{ url_for('business_case.index') }}">
+                <i class="bi bi-calculator"></i>Business Case
+              </a>
+            </li>
+
+            <li class="nav-item">
+              <a class="nav-link{{ ' active' if (request.blueprint == 'paket') else '' }}" href="{{ url_for('paket.index') }}"
+                ><i class="bi bi-credit-card"></i>Paket</a
+              >
+            </li>
+          </ul>
+
+          <ul class="navbar-nav">
+            <li class="nav-item">
+              <a
+                class="nav-link"
+                href="{{ url_for('paket.index') }}"
+                title="Paket langganan UMKM Anda"
+              >
+                <span
+                  class="badge {{ 'bg-accent text-dark' if current_user.umkm.is_pro else 'bg-secondary' }}"
+                  style="{{ 'background-color: var(--vi-accent) !important; color: var(--vi-primary-dark) !important;' if current_user.umkm.is_pro else '' }}"
+                >
+                  {{ 'PRO' if current_user.umkm.is_pro else 'FREE' }}
+                </span>
+              </a>
+            </li>
+            <li class="nav-item dropdown">
+              <a
+                class="nav-link dropdown-toggle d-flex align-items-center gap-2"
+                href="#"
+                role="button"
+                data-bs-toggle="dropdown"
+                aria-expanded="false"
+              >
+                <span class="vi-avatar">{{ current_user.nama[0]|upper }}</span>
+                <span class="d-flex flex-column lh-sm">
+                  <span>{{ current_user.nama }}</span>
+                  <small class="vi-cabang-aktif">{{ current_user.umkm.nama_usaha }}</small>
+                </span>
+              </a>
+              <ul class="dropdown-menu dropdown-menu-end vi-menu-cabang">
+                <li>
+                  <h6 class="dropdown-header">
+                    {{ current_user.nama }}
+                    <span class="d-block fw-normal small">{{ current_user.email }}</span>
+                  </h6>
+                </li>
+                <li><hr class="dropdown-divider" /></li>
+                <li><h6 class="dropdown-header">Cabang / Toko</h6></li>
+                {% for c in daftar_cabang %}
+                <li>
+                  {% if c.id == current_user.umkm_id %}
+                  <span class="dropdown-item vi-cabang-item vi-cabang-item-aktif" aria-current="true">
+                    <span class="vi-cabang-nama"><i class="bi bi-check2"></i>{{ c.nama_usaha }}</span>
+                    <span class="badge {{ 'vi-badge-pro' if c.is_pro else 'bg-secondary' }}">{{ 'PRO' if c.is_pro else 'FREE' }}</span>
+                  </span>
+                  {% else %}
+                  <form method="post" action="{{ url_for('cabang.pindah', umkm_id=c.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="dropdown-item vi-cabang-item" data-keep-label>
+                      <span class="vi-cabang-nama"><i class="bi bi-shop"></i>{{ c.nama_usaha }}</span>
+                      <span class="badge {{ 'vi-badge-pro' if c.is_pro else 'bg-secondary' }}">{{ 'PRO' if c.is_pro else 'FREE' }}</span>
+                    </button>
+                  </form>
+                  {% endif %}
+                </li>
+                {% endfor %} {% if current_user.role == 'owner' %}
+                <li>
+                  <a
+                    class="dropdown-item"
+                    href="{{ url_for('cabang.tambah') }}"
+                    title="{{ 'Buka cabang baru' if current_user.umkm.is_pro else 'Butuh paket Pro untuk membuka cabang baru' }}"
+                    ><i class="bi bi-plus-circle"></i>Tambah cabang {% if not
+                    current_user.umkm.is_pro %}<span class="badge vi-badge-pro ms-1">PRO</span>{% endif %}</a
+                  >
+                </li>
+                {% endif %}
+                <li><hr class="dropdown-divider" /></li>
+                <li>
+                  <a
+                    class="dropdown-item text-danger"
+                    href="{{ url_for('auth.logout') }}"
+                    ><i class="bi bi-box-arrow-right"></i>Logout</a
+                  >
+                </li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+    {% endif %} {# --- Notifikasi bergaya popup (toast), melayang di pojok kanan
+    atas ------- Dipisah dari layout utama supaya tidak mendorong konten turun,
+    dan lebih terasa sebagai "info/saran" yang muncul sesaat, bukan bagian tetap
+    dari halaman. --- #}
+    <div
+      class="toast-container position-fixed top-0 end-0 p-3"
+      style="z-index: 3000"
+      id="toastContainer"
+    >
+      {% with messages = get_flashed_messages(with_categories=true) %} {% for
+      category, message in messages %} {% set kategori = 'danger' if category ==
+      'danger' else category %} {% set judul = {'success': 'Berhasil', 'danger':
+      'Terjadi Kesalahan', 'warning': 'Perlu Diperhatikan', 'info': 'Info'} %}
+      {% set autohide = kategori not in ('danger', 'warning') %}
+      <div
+        class="toast fade align-items-center shadow-lg vi-toast vi-toast-{{ kategori }}"
+        role="alert"
+        aria-live="assertive"
+        aria-atomic="true"
+        data-bs-autohide="{{ 'true' if autohide else 'false' }}"
+        data-bs-delay="6000"
+      >
+        <div class="d-flex">
+          <div class="toast-body">
+            <div class="vi-toast-judul">{{ judul.get(kategori, 'Info') }}</div>
+            <div class="vi-toast-pesan">{{ message }}</div>
+          </div>
+          <button
+            type="button"
+            class="btn-close me-2 m-auto"
+            data-bs-dismiss="toast"
+          ></button>
+        </div>
+        {% if autohide %}
+        <div class="vi-toast-progress"></div>
+        {% endif %}
+      </div>
+      {% endfor %} {% endwith %}
+    </div>
+
+    <div class="container py-4">{% block content %}{% endblock %}</div>
+
+    <div class="modal fade" id="modalHapus" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <form method="post" class="modal-content" id="formHapus">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="modal-header">
+            <h5 class="modal-title" id="modalHapusJudul">Hapus</h5>
+          </div>
+          <div class="modal-body" id="modalHapusPesan"></div>
+          <div class="modal-footer">
+            <button
+              type="button"
+              class="btn btn-netral"
+              data-bs-dismiss="modal"
+            >
+              Batal
+            </button>
+            <button
+              type="submit"
+              class="btn btn-danger"
+              data-loading="Menghapus..."
+            >
+              <i class="bi bi-trash"></i> Hapus
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    {% if current_user.is_authenticated and request.args.get("intro") == "1" %}
+    <script>
+      (function () {
+        var intro = document.getElementById("viLoginSuccess");
+        if (!intro) return;
+
+        // Bersihkan query ?intro=1 dari address bar tanpa reload.
+        try {
+          var url = new URL(window.location.href);
+          url.searchParams.delete("intro");
+          window.history.replaceState({}, document.title, url.pathname + (url.search ? url.search : ""));
+        } catch (e) {}
+
+        // Reaction dibuat lebih panjang agar stamp → eye activation → nod benar-benar terbaca.
+        window.setTimeout(function () {
+          intro.classList.add("vi-login-success-finish");
+        }, 2850);
+
+        window.setTimeout(function () {
+          intro.remove();
+        }, 3350);
+      })();
+    </script>
+    {% endif %}
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+    <script>
+      // Notifikasi popup: tampilkan semua toast begitu halaman siap.
+      (function () {
+        var container = document.getElementById("toastContainer");
+        if (!container) return;
+        container.querySelectorAll(".toast").forEach(function (el) {
+          new bootstrap.Toast(el).show();
+        });
+      })();
+      // Aktifkan semua tooltip Bootstrap (mis. ikon info penjelasan istilah)
+      // di halaman ini, termasuk yang dirender lewat Jinja.
+      (function () {
+        var daftar = [].slice.call(
+          document.querySelectorAll('[data-bs-toggle="tooltip"]')
+        );
+        daftar.forEach(function (el) {
+          new bootstrap.Tooltip(el);
+        });
+      })();
+      // Toggle tampil/sembunyi password (ikon mata): tombol dengan class
+      // js-toggle-password + data-target berisi id input password-nya.
+      (function () {
+        document.querySelectorAll(".js-toggle-password").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var input = document.getElementById(btn.dataset.target);
+            if (!input) return;
+            var tampilkan = input.type === "password";
+            input.type = tampilkan ? "text" : "password";
+            var ic = btn.querySelector("i");
+            if (ic) ic.className = tampilkan ? "bi bi-eye-slash" : "bi bi-eye";
+            btn.setAttribute(
+              "aria-label",
+              tampilkan ? "Sembunyikan password" : "Tampilkan password"
+            );
+          });
+        });
+      })();
+      // Modal konfirmasi hapus: tombol dengan class js-hapus + data-action/judul/pesan.
+      // Teks diisi lewat textContent, jadi nama dengan tanda petik aman.
+      (function () {
+        var el = document.getElementById("modalHapus");
+        if (!el) return;
+        var modal = new bootstrap.Modal(el);
+        document.addEventListener("click", function (e) {
+          var b = e.target.closest(".js-hapus");
+          if (!b) return;
+          document.getElementById("formHapus").action = b.dataset.action;
+          document.getElementById("modalHapusJudul").textContent =
+            b.dataset.judul || "Hapus";
+          document.getElementById("modalHapusPesan").textContent =
+            b.dataset.pesan || "";
+          modal.show();
+        });
+      })();
+
+      // Cegah klik ganda: tombol submit form POST dinonaktifkan setelah diklik.
+      // Teks pengganti bisa diatur lewat data-loading, default "Memproses...".
+      document.addEventListener("submit", function (e) {
+        var f = e.target;
+        if (!f.method || f.method.toLowerCase() !== "post") return;
+        var b = f.querySelector("button[type=submit]");
+        if (!b) return;
+        b.dataset.asli = b.innerHTML;
+        if (!b.hasAttribute("data-keep-label")) {
+          b.textContent = b.dataset.loading || "Memproses...";
+        }
+        setTimeout(function () {
+          b.disabled = true;
+        }, 0);
+      });
+      window.addEventListener("pageshow", function (e) {
+        if (!e.persisted) return;
+        document.querySelectorAll("button[data-asli]").forEach(function (b) {
+          b.innerHTML = b.dataset.asli;
+          b.disabled = false;
+          delete b.dataset.asli;
+        });
+      });
+    </script>
+  </body>
+</html>

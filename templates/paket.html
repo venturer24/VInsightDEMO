@@ -1,0 +1,177 @@
+{% extends "base.html" %} {% block title %}Paket - VInsight{% endblock %} {%
+block content %}
+<style>
+  .vi-promo-badge { display:inline-block; padding:.15rem .6rem; border-radius:999px; font-size:.75rem; font-weight:700; background:var(--vi-accent); color:var(--vi-ink, #111); margin-bottom:.4rem; }
+  .vi-harga-coret { font-size:.9rem; color:#8a8f98; line-height:1.2; }
+  .vi-harga-promo { font-size:2rem; font-weight:800; line-height:1.1; }
+  .vi-hemat { font-size:.85rem; font-weight:600; margin-top:.3rem; }
+</style>
+<h3 class="mb-1">Paket Langganan</h3>
+<p class="text-muted mb-4">
+  <strong>{{ umkm.nama_usaha }}</strong> saat ini menggunakan paket
+  <strong>{{ 'Pro' if umkm.is_pro else 'Free' }}</strong>.
+</p>
+
+<div class="row g-3">
+  <div class="col-md-6">
+    <div
+      class="card shadow-sm h-100 {{ 'border-primary' if not umkm.is_pro else '' }}"
+    >
+      <div class="card-body d-flex flex-column">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <h5 class="mb-0">Free</h5>
+          {% if not umkm.is_pro %}<span class="badge bg-primary"
+            >Paket Anda</span
+          >{% endif %}
+        </div>
+        <div class="mb-2">
+          <span class="vi-harga">Rp 0</span
+          ><span class="text-muted small">/bulan</span>
+        </div>
+        <p class="text-muted small mb-3">
+          Cocok untuk mulai mencatat dan mencoba analisis dasar.
+        </p>
+        <ul class="small ps-3 flex-grow-1">
+          <li>
+            Produk: maksimal <strong>{{ batas_produk }}</strong> produk
+            terdaftar
+          </li>
+          <li>
+            Impor transaksi: maksimal
+            <strong>{{ batas_impor_bulanan }}</strong> transaksi per bulan
+            (input manual &amp; Kasir Cepat tanpa batas)
+          </li>
+          <li>
+            Analisis bundling: maksimal
+            <strong>{{ batas_analisis_bulanan }}</strong> kali per bulan
+          </li>
+          <li>
+            Analisis promosi otomatis: maksimal
+            <strong>{{ batas_analisis_promo_bulanan }}</strong> kali per bulan
+          </li>
+          <li>
+            AI Insight: maksimal
+            <strong>{{ batas_ai_bulanan }}</strong> pertanyaan per bulan
+          </li>
+          <li>Tracking before/after promo: tanpa batas</li>
+          <li>Multi-cabang: tidak tersedia</li>
+        </ul>
+        {% if umkm.is_pro %} {% else %}<span
+          class="btn btn-netral w-100 disabled mt-auto"
+          >Paket Aktif</span
+        >{% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6">
+    <div
+      class="card shadow-sm h-100 {{ 'border-primary' if umkm.is_pro else '' }}"
+    >
+      <div class="card-body d-flex flex-column">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <h5 class="mb-0">Pro</h5>
+          {% if umkm.is_pro %}<span class="badge bg-primary">Paket Anda</span>{%
+          endif %}
+        </div>
+        {% if promo_aktif %}
+        <div class="vi-promo mb-3">
+          <span class="vi-promo-badge">Diskon {{ ((harga_normal - harga_pro) * 100 / harga_normal)|round|int }}%</span>
+          <div class="vi-harga-coret">
+            <span class="visually-hidden">Harga asli</span
+            ><del>Rp {{ '{:,.0f}'.format(harga_normal).replace(',', '.') }}</del>
+          </div>
+          <div>
+            <span class="vi-harga vi-harga-promo">Rp {{ '{:,.0f}'.format(harga_pro).replace(',', '.') }}</span
+            ><span class="text-muted small">/bulan</span>
+          </div>
+          <div class="vi-hemat">
+            Hemat Rp {{ '{:,.0f}'.format(harga_normal - harga_pro).replace(',', '.') }}/bulan
+          </div>
+        </div>
+        {% else %}
+        <div class="mb-2">
+          <span class="vi-harga">Rp {{ '{:,.0f}'.format(harga_pro).replace(',', '.') }}</span
+          ><span class="text-muted small">/bulan</span>
+        </div>
+        {% endif %}
+        <p class="text-muted small mb-3">
+          Untuk UMKM yang datanya sudah berkembang dan membutuhkan akses tanpa
+          batas.
+        </p>
+        {% if umkm.is_pro and umkm.pro_sampai %}
+        <p class="small mb-3">
+          Aktif sampai <strong>{{ umkm.pro_sampai|tglwib }}</strong>
+        </p>
+        {% endif %}
+        <ul class="small ps-3 flex-grow-1">
+          <li>Produk: <strong>tanpa batas</strong></li>
+          <li>Impor transaksi: <strong>tanpa batas</strong></li>
+          <li>Analisis bundling: <strong>tanpa batas</strong> per bulan</li>
+          <li>Analisis promosi otomatis: <strong>tanpa batas</strong> per bulan</li>
+          <li>AI Insight: <strong>tanpa batas</strong></li>
+          <li>Tracking before/after promo: tanpa batas</li>
+          <li>
+            Multi-cabang: <strong>buka cabang atau toko baru</strong> dalam satu
+            akun
+          </li>
+        </ul>
+        {% if current_user.role == 'owner' %} {% if umkm.is_pro %}<span
+          class="btn btn-accent w-100 disabled mt-auto"
+          >Paket Aktif</span
+        >
+        {% else %}
+        <form
+          method="post"
+          action="{{ url_for('payment.create') }}"
+          class="mt-auto"
+        >
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button
+            type="submit"
+            class="btn btn-accent w-100"
+            data-loading="Membuka pembayaran..."
+          >
+            Upgrade ke Pro
+          </button>
+        </form>
+
+        {% endif %} {% else %}
+        <div class="mt-auto small text-muted">
+          Hanya pemilik (owner) UMKM yang bisa berlangganan.
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% if not umkm.is_pro %}
+<div class="card shadow-sm mt-3">
+  <div class="card-body">
+    <h6 class="mb-2">Sisa kuota Anda saat ini</h6>
+    <ul class="small ps-3 mb-0">
+      <li>
+        Produk terdaftar: <strong>{{ sisa_produk }}</strong> dari {{
+        batas_produk }} tersisa
+      </li>
+      <li>
+        Impor transaksi bulan ini: <strong>{{ sisa_impor }}</strong> dari {{
+        batas_impor_bulanan }} tersisa
+      </li>
+      <li>
+        Analisis bundling bulan ini: <strong>{{ sisa_analisis }}</strong> dari
+        {{ batas_analisis_bulanan }} tersisa
+      </li>
+      <li>
+        Analisis promosi bulan ini: <strong>{{ sisa_analisis_promo }}</strong>
+        dari {{ batas_analisis_promo_bulanan }} tersisa
+      </li>
+      <li>
+        AI Insight bulan ini: <strong>{{ sisa_ai }}</strong> dari {{
+        batas_ai_bulanan }} tersisa
+      </li>
+    </ul>
+  </div>
+</div>
+{% endif %} {% endblock %}

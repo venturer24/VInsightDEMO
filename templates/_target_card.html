@@ -1,0 +1,156 @@
+{# Kartu "Target & Kemajuan" untuk dashboard. Variabel: target (dari belajar.bangun_target). #}
+{% set owner = current_user.role == 'owner' %}
+{% set nama_bulan = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'][target.bulan - 1] %}
+<div class="card shadow-sm mb-4" id="kartuTarget">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span>Target {{ nama_bulan }} {{ target.tahun }}</span>
+    {% if target.ada and owner %}
+    <button type="button" class="btn btn-link btn-sm p-0" id="btnUbahTarget">Ubah</button>
+    {% endif %}
+  </div>
+  <div class="card-body">
+
+    {% if target.ada %}
+      {% set label = 'omzet' if target.jenis == 'omzet' else 'untung' %}
+      <div class="d-flex flex-wrap justify-content-between align-items-baseline gap-2 mb-1">
+        <div>
+          <span class="h4 mb-0">{{ target.realisasi|rp }}</span>
+          <span class="text-muted">dari {{ target.target|rp }} ({{ label }})</span>
+        </div>
+        <span class="fw-semibold">{{ "%.0f"|format(target.persen_asli) }}%</span>
+      </div>
+      <div class="progress mb-3" style="height:12px;" role="progressbar" aria-label="Kemajuan target" aria-valuenow="{{ '%.0f'|format(target.persen) }}" aria-valuemin="0" aria-valuemax="100">
+        <div class="progress-bar" style="width: {{ target.persen }}%; background-color: {{ '#2e7d32' if target.status == 'tercapai' else '#004aad' }};"></div>
+      </div>
+
+      {% if target.status == 'tercapai' %}
+        <div class="alert alert-success py-2 mb-0">Target {{ label }} bulan ini sudah tercapai. Kelebihan {{ (target.realisasi - target.target)|rp }}.</div>
+      {% else %}
+        <p class="mb-2">
+          Kurang <strong>{{ target.kurang|rp }}</strong> lagi, rata-rata harus
+          <strong>{{ target.butuh_per_hari|rp }}</strong> per hari
+          <span class="text-muted">(sisa {{ target.sisa_hari }} hari termasuk hari ini)</span>.
+        </p>
+        <div class="small mb-3">
+          {% if target.status == 'on_track' %}
+            <span class="vi-delta vi-delta-up">Di jalur</span>
+          {% else %}
+            <span class="vi-delta vi-delta-down">Perlu dikejar</span>
+          {% endif %}
+          <span class="text-muted ms-1">Rata-rata sekarang {{ target.rata_sekarang|rp }}/hari; jika berlanjut, bulan ini berakhir di sekitar {{ target.proyeksi|rp }}.</span>
+        </div>
+
+        {# Satu saran konkret #}
+        <div class="p-3 rounded" style="background:#f1f6fd; border-left:5px solid #004aad;">
+          <div class="small text-muted mb-1">Saran paling mengejar target</div>
+          {% if target.saran %}
+            <div class="fw-semibold">
+              Diskon {{ target.saran.produk }} {{ '%g'|format(target.saran.diskon_persen) }}% selama {{ target.saran.hari }} hari
+            </div>
+            <div class="small">
+              Diperkirakan menambah {{ label }} <strong>{{ target.saran.tambahan|rp }}</strong>
+              (menutup &plusmn;{{ "%.0f"|format(target.saran.menutup_persen) }}% kekurangan).
+              {% if target.jenis == 'omzet' %}
+                Dampak ke untung:
+                <strong class="{{ 'text-success' if target.saran.selisih_profit >= 0 else 'text-danger' }}">{{ '+' if target.saran.selisih_profit >= 0 else '&minus;' }}{{ target.saran.selisih_profit|abs|rp }}</strong>.
+              {% endif %}
+              {% if target.akurasi.cukup %}Ketepatan perkiraan Anda: {{ "%.0f"|format(target.akurasi.akurasi) }}%.
+              {% else %}Perkiraan masih belajar ({{ target.akurasi.n_promo }}/{{ target.akurasi.min_promo }} promo).{% endif %}
+            </div>
+            <div class="mt-2 d-flex flex-wrap gap-3 small">
+              <a href="{{ url_for('rekomendasi.promo_produk_detail', rekom_id=target.saran.rekom_id) }}" class="vi-link-aksi">Lihat rekomendasi <i class="bi bi-chevron-right"></i></a>
+            </div>
+          {% else %}
+            <div class="small">
+              {% if not target.akurasi.cukup %}
+                Belum ada saran. Saran promo baru muncul setelah ada {{ target.akurasi.min_promo }} promo Anda yang sudah selesai
+                dan terukur (saat ini {{ target.akurasi.n_promo }}), supaya bukan sekadar tebakan.
+              {% else %}
+                Belum ada promo yang aman dan diperkirakan menambah {{ label }}.
+              {% endif %}
+              <a href="{{ url_for('analisis.promo_otomatis_index') }}" class="vi-link-aksi">Jalankan analisis promosi</a>
+              untuk mencari kandidat.
+            </div>
+          {% endif %}
+        </div>
+      {% endif %}
+    {% else %}
+      <p class="text-muted mb-3">
+        {% if owner %}Tetapkan target bulan ini supaya VInsight bisa menunjukkan kemajuan dan menyarankan langkah untuk mengejarnya.
+        {% else %}Pemilik usaha belum menetapkan target bulan ini.{% endif %}
+      </p>
+    {% endif %}
+
+    {% if owner %}
+    <form method="post" action="{{ url_for('target.simpan') }}" id="formTarget" class="row g-2 align-items-end {{ 'd-none' if target.ada else '' }} {{ 'mt-3' if target.ada else '' }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="col-sm-4">
+        <label class="form-label small mb-1" for="tJenis">Jenis target</label>
+        <select class="form-select form-select-sm" id="tJenis" name="jenis">
+          <option value="omzet" {{ 'selected' if (target.jenis if target.ada else target.jenis_default) == 'omzet' else '' }}>Omzet</option>
+          <option value="profit" {{ 'selected' if (target.jenis if target.ada else target.jenis_default) == 'profit' else '' }}>Profit</option>
+        </select>
+      </div>
+      <div class="col-sm-5">
+        <label class="form-label small mb-1" for="tNilai">Target bulan ini (Rp)</label>
+        <input type="text" inputmode="numeric" class="form-control form-control-sm" id="tNilai" name="nilai" required
+               placeholder="mis. 15.000.000"
+               value="{{ ('%.0f'|format(target.target if target.ada else target.nilai_default)) if (target.ada or target.nilai_default) else '' }}">
+        {% if not target.ada and target.nilai_default %}<div class="form-text">Diisi dari target bulan sebelumnya.</div>{% endif %}
+      </div>
+      <div class="col-sm-3 d-flex gap-2">
+        <button type="submit" class="btn btn-sm btn-accent flex-grow-1">Simpan</button>
+      </div>
+    </form>
+    {% if target.ada %}
+    <form method="post" action="{{ url_for('target.hapus') }}" class="d-none mt-2" id="formHapusTarget">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="btn btn-link btn-sm text-danger p-0">Hapus target bulan ini</button>
+    </form>
+    {% endif %}
+    {% endif %}
+  </div>
+</div>
+<script>
+  // Input nominal target: titik ribuan muncul langsung saat mengetik (100.000),
+  // kursor tetap di posisi semula. Server tetap menerima via _parse_rupiah().
+  (function () {
+    var input = document.getElementById('tNilai');
+    if (!input) return;
+
+    function format(digits) {
+      digits = digits.replace(/^0+(?=\d)/, '');
+      return digits.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    }
+
+    function sinkron() {
+      var lama = input.value;
+      var kursor = input.selectionStart;
+      // Hitung berapa digit di kiri kursor, supaya bisa dipulihkan setelah diformat.
+      var digitKiri = lama.slice(0, kursor == null ? lama.length : kursor).replace(/\D/g, '').length;
+      var baru = format(lama.replace(/\D/g, ''));
+      if (baru === lama) return;
+      input.value = baru;
+      var pos = 0, hitung = 0;
+      while (pos < baru.length && hitung < digitKiri) {
+        if (/\d/.test(baru.charAt(pos))) hitung++;
+        pos++;
+      }
+      try { input.setSelectionRange(pos, pos); } catch (e) {}
+    }
+
+    sinkron(); // nilai awal (mis. dari target bulan lalu) langsung berformat
+    input.addEventListener('input', sinkron);
+    input.addEventListener('paste', function () { setTimeout(sinkron, 0); });
+  })();
+
+  (function () {
+    var tombol = document.getElementById('btnUbahTarget');
+    if (!tombol) return;
+    tombol.addEventListener('click', function () {
+      document.getElementById('formTarget').classList.toggle('d-none');
+      var h = document.getElementById('formHapusTarget');
+      if (h) h.classList.toggle('d-none');
+    });
+  })();
+</script>

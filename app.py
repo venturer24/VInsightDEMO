@@ -354,6 +354,9 @@ def create_app():
     return app
 
 
+# Objek aplikasi tingkat modul untuk deployment serverless seperti Vercel.
+app = create_app()
+
+
 if __name__ == "__main__":
-    app = create_app()
     app.run(debug=False)

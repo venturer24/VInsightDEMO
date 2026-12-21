@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Tambah Transaksi - VInsight{% endblock %}
+{% block content %}
+<h3 class="mb-4">Tambah Transaksi Manual</h3>
+
+{% if sisa_kuota is not none %}
+<div class="small text-muted mb-3">
+  Sisa kuota transaksi hari ini (paket Free): <strong>{{ sisa_kuota }}</strong>.
+  <a href="{{ url_for('paket.index') }}" class="vi-link-aksi">Upgrade ke Pro</a> untuk tanpa batas.
+</div>
+{% endif %}
+
+<div class="card shadow-sm">
+  <div class="card-body">
+    {% if sisa_kuota is not none and sisa_kuota <= 0 %}
+    <div class="alert alert-warning">
+      Kuota transaksi harian paket Free sudah habis untuk hari ini.
+      <a href="{{ url_for('paket.index') }}" class="vi-link-aksi">Upgrade ke Pro</a> untuk melanjutkan.
+    </div>
+    {% endif %}
+    <form method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="mb-3 col-md-4">
+        <label class="form-label">Tanggal</label>
+        <input type="date" name="tanggal" class="form-control" value="{{ form.get('tanggal', '') }}" required>
+      </div>
+
+      <label class="form-label">Item Produk</label>
+      <table class="table" id="item-table">
+        <thead>
+          <tr>
+            <th>Produk</th>
+            <th style="width: 120px;">Qty</th>
+            <th style="width: 70px;"></th>
+          </tr>
+        </thead>
+        <tbody id="item-body">
+          <tr>
+            <td>
+              <select name="produk_id[]" class="form-select">
+                <option value="">-- pilih produk --</option>
+                {% for p in produk_list %}
+                <option value="{{ p.id }}">{{ p.nama }} ({{ p.harga_jual|rp }})</option>
+                {% endfor %}
+              </select>
+            </td>
+            <td><input type="number" name="qty[]" class="form-control" min="1" value="1"></td>
+            <td><button type="button" class="vi-link-aksi vi-link-bahaya remove-row">Hapus</button></td>
+          </tr>
+        </tbody>
+      </table>
+      <button type="button" id="add-row" class="btn btn-netral btn-sm mb-3">Tambah Item</button>
+
+      <div>
+        <button type="submit" class="btn btn-primary" data-loading="Menyimpan..."
+                {{ 'disabled' if (sisa_kuota is not none and sisa_kuota <= 0) else '' }}>
+          Simpan Transaksi
+        </button>
+        <a href="{{ url_for('transaksi.index') }}" class="btn btn-netral">Batal</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+const itemBody = document.getElementById("item-body");
+
+// Tombol Hapus di baris terakhir dinonaktifkan karena minimal harus ada satu item.
+function perbaruiTombolHapus() {
+  const rows = itemBody.querySelectorAll("tr");
+  rows.forEach(function (row) {
+    row.querySelector(".remove-row").disabled = rows.length === 1;
+  });
+}
+
+document.getElementById("add-row").addEventListener("click", function () {
+  const newRow = itemBody.querySelector("tr").cloneNode(true);
+  newRow.querySelector("select").value = "";
+  newRow.querySelector("input[type=number]").value = 1;
+  itemBody.appendChild(newRow);
+  perbaruiTombolHapus();
+});
+
+document.getElementById("item-table").addEventListener("click", function (e) {
+  if (e.target.classList.contains("remove-row") && itemBody.querySelectorAll("tr").length > 1) {
+    e.target.closest("tr").remove();
+    perbaruiTombolHapus();
+  }
+});
+
+perbaruiTombolHapus();
+</script>
+{% endblock %}

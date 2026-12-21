@@ -1,0 +1,262 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - VInsight{% endblock %}
+{% block content %}
+<style>
+  .vi-hl { border: 0; border-left: 6px solid var(--hl); background: var(--hl-bg); }
+  .vi-hl-success { --hl: #2e7d32; --hl-bg: #f3faf4; }
+  .vi-hl-warning { --hl: #ffa51f; --hl-bg: #fff9ee; }
+  .vi-hl-danger  { --hl: #c62828; --hl-bg: #fef5f4; }
+  .vi-hl-primary { --hl: #004aad; --hl-bg: #f1f6fd; }
+  .vi-hl-neutral { --hl: #6c757d; --hl-bg: #f1f3f5; }
+  .vi-hl-judul { font-size: 1.6rem; font-weight: 800; line-height: 1.25; max-width: 40ch; }
+  .vi-hl-sub { font-size: .8rem; font-weight: 600; color: var(--vi-muted); white-space: normal; overflow-wrap: anywhere; }
+  .vi-chip { background: #fff; border: 1px solid rgba(0,0,0,.08); border-radius: 999px;
+             padding: .2rem .7rem; font-size: .8rem; font-weight: 600; color: #3a3a38; }
+  .vi-delta { display: inline-block; border-radius: 999px; padding: .1rem .55rem;
+              font-size: .8rem; font-weight: 700; }
+  .vi-delta-up   { background: #e3f3e4; color: #1f6a24; }
+  .vi-delta-down { background: #fbe1df; color: #a32020; }
+  .vi-delta-flat { background: #eceef0; color: #5c636a; }
+</style>
+
+{# ---- Header + filter periode ---- #}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
+  <div>
+    <h3 class="mb-1">Dashboard</h3>
+    <div class="text-muted small">{{ label_periode }} ({{ panjang_hari }} hari)</div>
+  </div>
+
+  <form method="get" class="d-flex flex-wrap align-items-end gap-2" id="formPeriode">
+    <div class="vi-seg" role="group" aria-label="Periode">
+      {% for kunci, label in periode_pilihan %}
+        {% if kunci != 'custom' %}
+        <a href="{{ url_for('dashboard.index', periode=kunci) }}"
+           class="{{ 'active' if periode_aktif == kunci else '' }}">{{ label }}</a>
+        {% else %}
+        <button type="button" id="btnKustom"
+           class="{{ 'active' if periode_aktif == 'custom' else '' }}">{{ label }}</button>
+        {% endif %}
+      {% endfor %}
+    </div>
+    <div id="rentangKustom" class="d-flex align-items-end gap-2 {{ '' if periode_aktif == 'custom' else 'd-none' }}">
+      <input type="hidden" name="periode" value="custom">
+      <input type="date" name="dari" class="form-control form-control-sm" value="{{ mulai.isoformat() }}" required>
+      <span class="text-muted small pb-1">s/d</span>
+      <input type="date" name="sampai" class="form-control form-control-sm" value="{{ selesai.isoformat() }}" required>
+      <button type="submit" class="vi-btn-terapkan">Terapkan</button>
+    </div>
+  </form>
+</div>
+
+{# ---- Highlight ringkasan ---- #}
+<div class="card mb-4 vi-hl vi-hl-{{ highlight.level }}">
+  <div class="card-body">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+      <div class="vi-hl-judul">{{ highlight.judul }}</div>
+      {% if highlight.sub %}<div class="vi-hl-sub"><i class="bi bi-calendar3"></i> {{ highlight.sub }}</div>{% endif %}
+    </div>
+    {% if highlight.chips %}
+    <div class="d-flex flex-wrap gap-2 mt-3">
+      {% for c in highlight.chips %}
+        {% set ikon = 'bi-trophy' if c.startswith('Hari') else ('bi-percent' if c.startswith('Margin') else 'bi-receipt') %}
+        {% set arah = 'vi-chip-up' if ' naik' in c else ('vi-chip-down' if ' turun' in c else '') %}
+        <span class="vi-chip {{ arah }}"><i class="bi {{ ikon }}"></i>{{ c }}
+          {% if arah == 'vi-chip-up' %}<i class="bi bi-arrow-up-right vi-chip-arrow"></i>{% elif arah == 'vi-chip-down' %}<i class="bi bi-arrow-down-right vi-chip-arrow"></i>{% endif %}
+        </span>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+{# ---- Target & Kemajuan ---- #}
+{% include "_target_card.html" %}
+
+{# ---- Perlu Tindakan ---- #}
+<div class="card shadow-sm mb-4">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span>Perlu Tindakan</span>
+    {% if perlu_tindakan %}<span class="badge bg-warning">{{ perlu_tindakan|length }}</span>{% endif %}
+  </div>
+  {% if perlu_tindakan %}
+  <ul class="list-group list-group-flush">
+    {% for t in perlu_tindakan %}
+    <li class="list-group-item d-flex justify-content-between align-items-center gap-3">
+      <div class="d-flex align-items-center gap-2">
+        <span class="badge rounded-pill bg-{{ t.level }}" style="width:10px;height:10px;padding:0;">&nbsp;</span>
+        <span>{% if t.jumlah %}<strong>{{ t.jumlah }}</strong> {% endif %}{{ t.teks }}</span>
+      </div>
+      {% if t.level == 'danger' %}
+      <a href="{{ t.url }}" class="vi-btn-solid"><i class="bi bi-arrow-right-circle"></i> {{ t.aksi }}</a>
+      {% else %}
+      <a href="{{ t.url }}" class="vi-link-aksi">{{ t.aksi }} <i class="bi bi-chevron-right"></i></a>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <div class="card-body text-muted">
+    Semua rekomendasi sudah ditinjau dan tidak ada promo yang mendekati akhir.
+    <a href="{{ url_for('analisis.index') }}">Jalankan analisis baru</a> untuk mencari peluang lain.
+  </div>
+  {% endif %}
+</div>
+
+{# ---- KPI ---- #}
+<div class="row g-3 mb-4">
+  {% for k in kpi %}
+  <div class="col-6 col-lg-4">
+    <div class="card shadow-sm h-100 vi-kpi-card">
+      <div class="card-body">
+        <div class="vi-kpi-label">{{ k.label }}</div>
+        <div class="h4 mb-2">
+          <span class="vi-kpi-num" data-value="{{ k.nilai }}" data-fmt="{{ k.fmt }}">
+            {% if k.fmt == 'rp' %}{{ k.nilai|rp }}
+            {% elif k.fmt == 'persen' %}{{ "%.1f"|format(k.nilai) }}%
+            {% else %}{{ "{:,.0f}".format(k.nilai).replace(",", ".") }}{% endif %}
+          </span>
+        </div>
+
+        {% if k.delta is none %}
+          <div class="small text-muted">{{ 'Belum ada data periode sebelumnya' if not ada_data_lalu else 'Tidak ada pembanding' }}</div>
+        {% else %}
+          {% set naik = k.delta > 0 %}
+          {% set sama = k.delta|abs < 0.05 %}
+          {% set baik = (naik == k.naik_baik) %}
+          <span class="vi-delta {{ 'vi-delta-flat' if sama else ('vi-delta-up' if baik else 'vi-delta-down') }}">
+            {{ '■' if sama else ('▲' if naik else '▼') }}
+            {{ "%.1f"|format(k.delta|abs) }}{{ ' poin' if k.delta_satuan == 'poin' else '%' }}
+          </span>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+{# ---- Top 5 produk ---- #}
+<div class="card shadow-sm mb-2">
+  <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <span>Top 5 Produk</span>
+    <div class="vi-tabs" role="tablist" aria-label="Urutkan berdasarkan" id="toggleTop">
+      <button type="button" class="vi-tab active" data-metrik="omzet">Omzet</button>
+      <button type="button" class="vi-tab" data-metrik="profit">Profit</button>
+      <button type="button" class="vi-tab" data-metrik="qty">Qty</button>
+    </div>
+  </div>
+  <div class="card-body">
+    {% if top_produk.ada_data %}
+    {% if top_produk.catatan %}
+    <div class="alert alert-primary py-2 small mb-3">{{ top_produk.catatan }}</div>
+    {% endif %}
+    <div id="daftarTop"></div>
+    {% else %}
+    <div class="text-muted py-4 text-center">Belum ada penjualan produk pada periode ini.</div>
+    {% endif %}
+  </div>
+</div>
+
+<script>
+  document.getElementById('btnKustom').addEventListener('click', function () {
+    document.getElementById('rentangKustom').classList.toggle('d-none');
+  });
+</script>
+
+<script>
+  // Count-up angka KPI: dari 0 ke nilai aslinya dalam ~0.6 detik.
+  (function () {
+    var prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function fmtNum(v) {
+      return Math.round(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    }
+    function fmtValue(v, fmt) {
+      if (fmt === 'rp') return 'Rp ' + fmtNum(v);
+      if (fmt === 'persen') return v.toFixed(1) + '%';
+      return fmtNum(v);
+    }
+    document.querySelectorAll('.vi-kpi-num').forEach(function (el) {
+      var target = parseFloat(el.dataset.value) || 0;
+      var fmt = el.dataset.fmt;
+      if (prefersReduced) {
+        el.textContent = fmtValue(target, fmt);
+        el.classList.add('vi-in');
+        return;
+      }
+      var duration = 600;
+      var start = null;
+      function step(ts) {
+        if (start === null) start = ts;
+        var progress = Math.min((ts - start) / duration, 1);
+        var eased = 1 - Math.pow(1 - progress, 3); // ease-out
+        el.textContent = fmtValue(target * eased, fmt);
+        if (progress < 1) {
+          requestAnimationFrame(step);
+        } else {
+          el.textContent = fmtValue(target, fmt);
+        }
+      }
+      el.classList.add('vi-in');
+      requestAnimationFrame(step);
+    });
+  })();
+</script>
+
+{% if top_produk.ada_data %}
+<script>
+  (function () {
+    var data = {{ top_produk|tojson }};
+    var warna = { omzet: '#004aad', profit: '#ffa51f', qty: '#00347d' };
+    var wadah = document.getElementById('daftarTop');
+    var fmt = function (m, v) {
+      return m === 'qty'
+        ? Math.round(v).toLocaleString('id-ID') + ' pcs'
+        : 'Rp ' + Math.round(v).toLocaleString('id-ID');
+    };
+
+    function render(m) {
+      var items = data[m];
+      var maks = Math.max.apply(null, items.map(function (i) { return i.nilai; }).concat([1]));
+      wadah.textContent = '';
+      items.forEach(function (it, idx) {
+        var baris = document.createElement('div');
+        baris.className = 'mb-3';
+
+        var atas = document.createElement('div');
+        atas.className = 'd-flex justify-content-between align-items-baseline gap-3 mb-1';
+        var nama = document.createElement('div');
+        nama.className = 'fw-semibold text-truncate';
+        nama.title = it.nama;
+        nama.textContent = (idx + 1) + '. ' + it.nama;
+        var nilai = document.createElement('div');
+        nilai.className = 'text-nowrap small' + (it.nilai < 0 ? ' text-danger' : '');
+        nilai.textContent = fmt(m, it.nilai) +
+          (it.porsi != null ? '  ·  ' + it.porsi.toFixed(1).replace('.', ',') + '%' : '');
+        atas.appendChild(nama); atas.appendChild(nilai);
+
+        var jalur = document.createElement('div');
+        jalur.className = 'progress';
+        jalur.style.height = '10px';
+        var bar = document.createElement('div');
+        bar.className = 'progress-bar';
+        bar.style.width = Math.max(0, it.nilai) / maks * 100 + '%';
+        bar.style.backgroundColor = warna[m];
+        jalur.appendChild(bar);
+
+        baris.appendChild(atas); baris.appendChild(jalur);
+        wadah.appendChild(baris);
+      });
+    }
+
+    document.querySelectorAll('#toggleTop button').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        document.querySelectorAll('#toggleTop button').forEach(function (b) {
+          b.className = 'vi-tab' + (b === btn ? ' active' : '');
+        });
+        render(btn.dataset.metrik);
+      });
+    });
+    render('omzet');
+  })();
+</script>
+{% endif %}
+{% endblock %}

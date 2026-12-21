@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% block title %}Produk - VInsight{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h3 class="mb-0">Produk</h3>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('produk.import_form') }}" class="btn btn-netral"><i class="bi bi-upload"></i> Import Produk</a>
+    <a href="{{ url_for('produk.tambah') }}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Tambah Produk</a>
+  </div>
+</div>
+
+{% if sisa_kuota_produk is not none %}
+<div class="small text-muted mb-3">
+  Sisa kuota produk (paket Free): <strong>{{ sisa_kuota_produk }}</strong>.
+  <a href="{{ url_for('paket.index') }}" class="vi-link-aksi">Upgrade ke Pro</a> untuk produk tanpa batas.
+</div>
+{% endif %}
+
+<form method="get" action="{{ url_for('produk.index') }}" class="card shadow-sm mb-3">
+  <div class="card-body">
+    <div class="row g-2 align-items-end">
+      <div class="col-12 col-md-4">
+        <label for="q" class="form-label small mb-1">Cari produk</label>
+        <div class="input-group">
+          <span class="input-group-text"><i class="bi bi-search"></i></span>
+          <input type="search" id="q" name="q" class="form-control" placeholder="Nama atau kategori" value="{{ q }}">
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <label for="kategori" class="form-label small mb-1">Kategori</label>
+        <select id="kategori" name="kategori" class="form-select" onchange="this.form.submit()">
+          <option value="">Semua kategori</option>
+          {% for k in kategori_list %}
+          <option value="{{ k }}" {{ "selected" if k == kategori }}>{{ k }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-6 col-md-3">
+        <label for="sort" class="form-label small mb-1">Urutkan</label>
+        <select id="sort" name="sort" class="form-select" onchange="this.form.submit()">
+          {% for kode, label in sort_opsi.items() %}
+          <option value="{{ kode }}" {{ "selected" if kode == sort }}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-12 col-md-2 d-flex gap-2">
+        <button type="submit" class="btn btn-primary flex-grow-1"><i class="bi bi-funnel"></i> Terapkan</button>
+        {% if ada_filter %}
+        <a href="{{ url_for('produk.index') }}" class="btn btn-netral" title="Reset filter" aria-label="Reset filter"><i class="bi bi-x-lg"></i></a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</form>
+
+<div class="card shadow-sm vi-table-wrap-desktop">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0 vi-table-aksi-sticky">
+      <thead class="table-light">
+        <tr>
+          <th>Nama</th>
+          <th>Kategori</th>
+          <th class="text-end">Harga Jual</th>
+          <th class="text-end">HPP</th>
+          <th class="text-end">Margin</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in produk_list %}
+        <tr class="vi-stagger-row" style="--vi-delay: {{ (loop.index0 * 0.04)|round(2) if loop.index0 < 12 else 0.44 }}s">
+          <td>{{ p.nama }}</td>
+          <td>{{ p.kategori or "-" }}</td>
+          <td class="text-end">{{ p.harga_jual|rp }}</td>
+          <td class="text-end">{{ p.hpp|rp }}</td>
+          <td class="text-end">{{ "%.1f"|format(p.margin_persen) }}%</td>
+          <td class="text-end text-nowrap">
+            <span class="vi-aksi-baris">
+              <a href="{{ url_for('produk.edit', produk_id=p.id) }}" class="vi-link-aksi"><i class="bi bi-pencil"></i> Edit</a>
+              <button type="button" class="vi-link-aksi vi-link-bahaya js-hapus"
+                      data-action="{{ url_for('produk.hapus', produk_id=p.id, page=pagination.page, **filter_args) }}"
+                      data-judul="Hapus produk"
+                      data-pesan="Produk {{ p.nama }} akan dihapus. Produk yang sudah dipakai di transaksi tidak bisa dihapus."><i class="bi bi-trash"></i> Hapus</button>
+            </span>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="6" class="text-center py-5">
+            {% if ada_filter %}
+            <div class="text-muted mb-3">Tidak ada produk yang cocok dengan pencarian atau filter.</div>
+            <a href="{{ url_for('produk.index') }}" class="btn btn-netral"><i class="bi bi-x-lg"></i> Reset filter</a>
+            {% else %}
+            <div class="text-muted mb-3">Belum ada produk.</div>
+            <a href="{{ url_for('produk.tambah') }}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Tambah Produk</a>
+            <a href="{{ url_for('produk.import_form') }}" class="btn btn-netral"><i class="bi bi-upload"></i> Import Produk</a>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{# ---- Tampilan kartu untuk layar kecil (mobile) ---- #}
+<div class="vi-card-list">
+  {% for p in produk_list %}
+  <div class="vi-card-item vi-stagger-row" style="--vi-delay: {{ (loop.index0 * 0.04)|round(2) if loop.index0 < 12 else 0.44 }}s">
+    <div class="vi-card-title">{{ p.nama }}</div>
+    <div class="vi-card-row">
+      <span class="vi-card-label">Kategori</span>
+      <span class="vi-card-value">{{ p.kategori or "-" }}</span>
+    </div>
+    <div class="vi-card-row">
+      <span class="vi-card-label">Harga Jual</span>
+      <span class="vi-card-value">{{ p.harga_jual|rp }}</span>
+    </div>
+    <div class="vi-card-row">
+      <span class="vi-card-label">HPP</span>
+      <span class="vi-card-value">{{ p.hpp|rp }}</span>
+    </div>
+    <div class="vi-card-row">
+      <span class="vi-card-label">Margin</span>
+      <span class="vi-card-value">{{ "%.1f"|format(p.margin_persen) }}%</span>
+    </div>
+    <div class="vi-card-actions">
+      <a href="{{ url_for('produk.edit', produk_id=p.id) }}" class="vi-link-aksi"><i class="bi bi-pencil"></i> Edit</a>
+      <button type="button" class="vi-link-aksi vi-link-bahaya js-hapus"
+              data-action="{{ url_for('produk.hapus', produk_id=p.id, page=pagination.page, **filter_args) }}"
+              data-judul="Hapus produk"
+              data-pesan="Produk {{ p.nama }} akan dihapus. Produk yang sudah dipakai di transaksi tidak bisa dihapus."><i class="bi bi-trash"></i> Hapus</button>
+    </div>
+  </div>
+  {% else %}
+  <div class="card shadow-sm">
+    <div class="text-center py-5">
+      {% if ada_filter %}
+      <div class="text-muted mb-3">Tidak ada produk yang cocok dengan pencarian atau filter.</div>
+      <a href="{{ url_for('produk.index') }}" class="btn btn-netral"><i class="bi bi-x-lg"></i> Reset filter</a>
+      {% else %}
+      <div class="text-muted mb-3">Belum ada produk.</div>
+      <a href="{{ url_for('produk.tambah') }}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Tambah Produk</a>
+      <a href="{{ url_for('produk.import_form') }}" class="btn btn-netral"><i class="bi bi-upload"></i> Import Produk</a>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+{% include '_pagination.html' %}
+{% endblock %}

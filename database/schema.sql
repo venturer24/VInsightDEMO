@@ -1,0 +1,4 @@
+-- VInsight creates missing tables from SQLAlchemy models during app startup.
+-- PostgreSQL / Neon: configure DATABASE_URL and start with `app:create_app()`.
+-- Do not run destructive DROP statements against a database containing user data.
+-- For schema changes after the demo, use a reviewed migration before deployment.

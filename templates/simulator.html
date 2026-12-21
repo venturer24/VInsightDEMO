@@ -1,0 +1,258 @@
+{% extends "base.html" %}
+{% block title %}Simulator Promo - VInsight{% endblock %}
+{% block content %}
+<h3 class="mb-1">Simulator "Bagaimana Kalau"</h3>
+<p class="text-muted mb-3">Coba diskon sebelum dijalankan. Ramalan makin akurat karena belajar dari promo nyata di usaha Anda.</p>
+
+{# ---- Kartu akurasi ---- #}
+<div class="card shadow-sm mb-4 {{ 'border-primary' if akurasi.cukup else 'border-warning' }}">
+  <div class="card-body d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+      <div class="small text-muted">Akurasi prediksi Anda</div>
+      {% if akurasi.cukup %}
+        <div class="display-6 fw-bold mb-0" style="color:#004aad;">{{ "%.0f"|format(akurasi.akurasi) }}%</div>
+        <div class="small text-muted mt-1">
+          dari {{ [akurasi.n_promo, 10]|min }} promo terukur terakhir
+          {% if akurasi.tren is not none %}
+            &middot; {% if akurasi.tren >= 0.5 %}naik {{ "%.0f"|format(akurasi.tren) }} poin{% elif akurasi.tren <= -0.5 %}turun {{ "%.0f"|format(akurasi.tren|abs) }} poin{% else %}stabil{% endif %} dibanding paruh awal
+          {% endif %}
+        </div>
+        <div class="small text-muted">
+          Pembanding: menebak "penjualan tidak berubah" hanya {{ "%.0f"|format(akurasi.akurasi_tanpa_belajar) }}%.
+        </div>
+      {% else %}
+        <div class="h4 mb-0">Masih belajar ({{ akurasi.n_promo }}/{{ akurasi.min_promo }} promo)</div>
+        <div class="small text-muted mt-1">
+          Angka akurasi muncul setelah {{ akurasi.min_promo }} promo diskon selesai dan terukur.
+          Sementara ini ramalan memakai asumsi umum.
+        </div>
+      {% endif %}
+    </div>
+    <div class="small text-muted" style="max-width: 34ch;">
+      Dihitung jujur: tiap promo lama diramal ulang hanya dengan promo yang selesai sebelum promo itu dimulai.
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  {# ---- Form + hasil ---- #}
+  <div class="col-lg-7">
+    <div class="card shadow-sm mb-3">
+      <div class="card-header">Skenario</div>
+      <div class="card-body">
+        <form method="get" action="{{ url_for('simulator.index') }}" class="row g-3">
+          <div class="col-12">
+            <label class="form-label" for="produk_id">Produk</label>
+            <select class="form-select" id="produk_id" name="produk_id" required>
+              <option value="">Pilih produk...</option>
+              {% for p in produk_list %}
+              <option value="{{ p.id }}" data-usulan="{{ usulan.get(p.id, '') }}" {{ 'selected' if p.id == produk_id else '' }}>{{ p.nama }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-6">
+            <label class="form-label" for="diskon">Diskon (%)</label>
+            <input type="number" class="form-control" id="diskon" name="diskon" min="1" max="90" step="0.5" value="{{ '%g'|format(diskon) }}" required>
+            <div class="form-text" id="usulanTeks"></div>
+          </div>
+          <div class="col-6">
+            <label class="form-label" for="hari">Lama promo (hari)</label>
+            <input type="number" class="form-control" id="hari" name="hari" min="1" max="90" step="1" value="{{ hari }}" required>
+          </div>
+          <div class="col-12">
+            <button type="submit" class="btn btn-accent"><i class="bi bi-calculator"></i> Hitung</button>
+          </div>
+        </form>
+        {% if galat %}<div class="alert alert-danger py-2 small mt-3 mb-0">{{ galat }}</div>{% endif %}
+      </div>
+    </div>
+
+    {% if hasil %}
+    <div class="card shadow-sm mb-3">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span>Perkiraan: {{ hasil.produk.nama }} diskon {{ '%g'|format(hasil.diskon_persen) }}% selama {{ hasil.hari }} hari</span>
+        <span class="badge {{ 'bg-success' if hasil.sumber == 'produk' else ('bg-primary' if hasil.sumber == 'usaha' else 'bg-secondary') }}">
+          {% if hasil.sumber == 'produk' %}Berdasar {{ hasil.n_produk }} promo produk ini
+          {% elif hasil.sumber == 'usaha' %}Berdasar {{ hasil.n_total }} promo usaha Anda
+          {% else %}Belum ada riwayat promo{% endif %}
+        </span>
+      </div>
+      <div class="card-body">
+        {% if not hasil.ada_penjualan %}
+          <div class="alert alert-warning mb-0">
+            Produk ini belum terjual dalam 30 hari terakhir, jadi belum bisa diperkirakan.
+          </div>
+        {% else %}
+          <div class="table-responsive">
+            <table class="table table-sm align-middle mb-3">
+              <thead><tr><th></th><th class="text-end">Tanpa promo</th><th class="text-end">Dengan promo</th><th class="text-end">Selisih</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td>Harga satuan</td>
+                  <td class="text-end">{{ hasil.harga|rp }}</td>
+                  <td class="text-end">{{ hasil.harga_promo|rp }}</td>
+                  <td class="text-end text-muted">&minus;{{ '%g'|format(hasil.diskon_persen) }}%</td>
+                </tr>
+                <tr>
+                  <td>Perkiraan terjual</td>
+                  <td class="text-end">{{ "%.0f"|format(hasil.qty_base) }} pcs</td>
+                  <td class="text-end">{{ "%.0f"|format(hasil.qty_promo) }} pcs</td>
+                  <td class="text-end text-success">+{{ "%.0f"|format(hasil.kenaikan_qty_persen) }}%</td>
+                </tr>
+                <tr>
+                  <td>Omzet</td>
+                  <td class="text-end">{{ hasil.omzet_base|rp }}</td>
+                  <td class="text-end">{{ hasil.omzet_promo|rp }}</td>
+                  <td class="text-end {{ 'text-success' if hasil.selisih_omzet >= 0 else 'text-danger' }}">{{ '+' if hasil.selisih_omzet >= 0 else '−' }}{{ hasil.selisih_omzet|abs|rp }}</td>
+                </tr>
+                <tr class="fw-semibold">
+                  <td>Untung</td>
+                  <td class="text-end">{{ hasil.profit_base|rp }}</td>
+                  <td class="text-end">{{ hasil.profit_promo|rp }}</td>
+                  <td class="text-end {{ 'text-success' if hasil.selisih_profit >= 0 else 'text-danger' }}">{{ '+' if hasil.selisih_profit >= 0 else '−' }}{{ hasil.selisih_profit|abs|rp }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          {% if hasil.putusan == 'rugi_unit' %}
+            <div class="alert alert-danger py-2 small mb-2">
+              Harga setelah diskon <strong>di bawah modal</strong>, jadi setiap produk yang terjual akan rugi.
+              Diskon paling besar yang masih aman: {{ "%.1f"|format(hasil.diskon_maks_rugi) }}%.
+            </div>
+          {% elif hasil.putusan == 'belum_terbukti' %}
+            <div class="alert alert-secondary py-2 small mb-2">
+              <strong>Belum bisa dipastikan untung.</strong> Riwayat promo Anda belum cukup untuk memperkirakan berapa penjualan akan naik.
+              {% if hasil.qty_impas is not none %}
+              Yang pasti: supaya tidak rugi, produk ini perlu terjual <strong>minimal {{ "%.0f"|format(hasil.qty_impas) }} pcs</strong>
+              dalam {{ hasil.hari }} hari (biasanya {{ "%.0f"|format(hasil.qty_base) }} pcs).
+              {% endif %}
+            </div>
+          {% elif hasil.putusan == 'layak' %}
+            <div class="alert alert-success py-2 small mb-2">
+              Dari hasil promo Anda sebelumnya, promo ini diperkirakan <strong>menambah untung</strong> {{ hasil.selisih_profit|rp }}.
+              {% if hasil.qty_impas is not none %}Supaya tidak rugi, perlu terjual minimal {{ "%.0f"|format(hasil.qty_impas) }} pcs (perkiraan: {{ "%.0f"|format(hasil.qty_promo) }} pcs).{% endif %}
+            </div>
+          {% else %}
+            <div class="alert alert-warning py-2 small mb-2">
+              Dari hasil promo Anda sebelumnya, promo ini diperkirakan <strong>mengurangi untung</strong> {{ hasil.selisih_profit|abs|rp }}.
+              {% if hasil.qty_impas is not none %}Supaya tidak rugi, perlu terjual minimal {{ "%.0f"|format(hasil.qty_impas) }} pcs, sedangkan perkiraannya {{ "%.0f"|format(hasil.qty_promo) }} pcs.{% endif %}
+            </div>
+          {% endif %}
+          {% if hasil.diskon_terbaik %}
+            <div class="small mb-2">
+              Diskon yang diperkirakan paling untung: <strong>{{ hasil.diskon_terbaik.diskon_persen }}%</strong>
+              (untung bertambah {{ hasil.diskon_terbaik.selisih_profit|rp }}).
+            </div>
+          {% endif %}
+          <div class="small text-muted mb-2">
+            Batas diskon: maksimal {{ "%.1f"|format(hasil.diskon_maks_rugi) }}% supaya tidak rugi,
+            dan maksimal {{ "%.1f"|format(hasil.diskon_maks_margin) }}% supaya untung tetap di atas batas minimum Anda.
+          </div>
+          {% if not hasil.margin_aman %}
+            <div class="alert alert-danger py-2 small mb-2">
+              Untung setelah diskon ({{ hasil.margin_promo|idpersen }} dari harga) di bawah batas minimum Anda ({{ hasil.margin_minimum|idpersen }}).
+            </div>
+          {% else %}
+            <div class="small text-muted mb-2">Untung setelah diskon: {{ hasil.margin_promo|idpersen }} dari harga (batas minimum Anda {{ hasil.margin_minimum|idpersen }}).</div>
+          {% endif %}
+          <div class="small text-muted">
+            Perkiraan ini memakai rata-rata penjualan 30 hari terakhir ({{ "%.1f"|format(hasil.laju_harian) }} pcs/hari).
+            {% if hasil.dasar_data %}Setiap diskon 1% biasanya menaikkan penjualan sekitar {{ "%.1f"|format(hasil.elastis) }}%, berdasarkan promo Anda sebelumnya.
+            {% else %}Riwayat promo Anda belum cukup, jadi kenaikan penjualan belum diperkirakan.{% endif %}
+          </div>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  {# ---- Yang sudah dipelajari ---- #}
+  <div class="col-lg-5">
+    <div class="card shadow-sm mb-3">
+      <div class="card-header">Yang sudah dipelajari VInsight tentang usaha Anda</div>
+      <div class="card-body">
+        {% if profil.n_total == 0 %}
+          <p class="small text-muted mb-0">
+            Belum ada promo yang selesai dan terukur. Jalankan rekomendasi promo, catat periodenya di
+            <a href="{{ url_for('rekomendasi.promo_produk_index') }}" class="vi-link-aksi">Rekomendasi &rarr; Promosi</a>,
+            dan VInsight mulai belajar begitu periodenya selesai.
+          </p>
+        {% else %}
+          <div class="mb-3">
+            <div class="small text-muted">Promo yang sudah dipelajari</div>
+            <div class="h4 mb-0">{{ profil.n_total }}
+              <span class="small text-muted fw-normal">({{ profil.n_promo_produk }} diskon produk, {{ profil.n_promo_bundling }} bundling)</span>
+            </div>
+          </div>
+
+          {% if profil.n_promo_produk %}
+          <div class="mb-3">
+            <div class="small text-muted">Kepekaan pembeli terhadap diskon</div>
+            <div class="fw-semibold">{{ profil.label_usaha }}
+              <span class="small text-muted fw-normal">&middot; diskon 10% &rarr; penjualan naik &plusmn;{{ "%.0f"|format(profil.elastis_usaha * 10) }}%</span>
+            </div>
+            <ul class="list-unstyled small mt-2 mb-0">
+              {% for p in profil.per_produk %}
+              <li class="d-flex justify-content-between gap-2">
+                <span class="text-truncate">{{ p.nama }}</span>
+                <span class="text-nowrap text-muted">{{ p.label }} ({{ p.n }} promo)</span>
+              </li>
+              {% endfor %}
+            </ul>
+          </div>
+          {% endif %}
+
+          <div>
+            <div class="small text-muted">Bundel yang terbukti menambah profit</div>
+            {% if profil.bundel_terbaik %}
+            <ul class="list-unstyled small mt-1 mb-0">
+              {% for b in profil.bundel_terbaik %}
+              <li class="d-flex justify-content-between gap-2">
+                <span class="text-truncate">{{ b.nama }}</span>
+                <span class="text-nowrap text-success">+{{ b.selisih_profit|rp }}</span>
+              </li>
+              {% endfor %}
+            </ul>
+            {% else %}
+            <div class="small text-muted">Belum ada bundling selesai yang menambah profit.</div>
+            {% endif %}
+          </div>
+        {% endif %}
+        <div class="mt-3">
+          <a href="{{ url_for('simulator.ekspor') }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-download"></i> Ekspor data (CSV)</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="card shadow-sm">
+      <div class="card-body small text-muted">
+        <strong>Catatan:</strong> hasil promo diukur dengan membandingkan periode promo dengan periode sama panjang
+        sebelumnya, sehingga belum memisahkan efek musim atau hari raya. Besar diskon yang dipelajari adalah
+        diskon sebenarnya dari harga promo yang Anda catat (jika tidak dicatat, memakai diskon yang diusulkan). Data Anda milik Anda dan bisa diekspor kapan pun.
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    var sel = document.getElementById('produk_id');
+    var diskon = document.getElementById('diskon');
+    var teks = document.getElementById('usulanTeks');
+    function perbarui() {
+      var u = sel.options[sel.selectedIndex] && sel.options[sel.selectedIndex].dataset.usulan;
+      teks.textContent = '';
+      if (!u) return;
+      var tombol = document.createElement('button');
+      tombol.type = 'button';
+      tombol.className = 'btn btn-link btn-sm p-0';
+      tombol.textContent = 'Pakai usulan VInsight: ' + parseFloat(u).toFixed(1).replace('.', ',') + '%';
+      tombol.addEventListener('click', function () { diskon.value = parseFloat(u).toFixed(1); });
+      teks.appendChild(tombol);
+    }
+    sel.addEventListener('change', perbarui);
+    perbarui();
+  })();
+</script>
+{% endblock %}

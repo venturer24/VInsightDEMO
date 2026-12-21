@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Import Data - VInsight{% endblock %}
+{% block content %}
+<h3 class="mb-4">Import Transaksi dari Excel/CSV</h3>
+
+{% if sisa_kuota is not none %}
+<div class="small text-muted mb-3">
+  Sisa kuota impor transaksi bulan ini (paket Free, maksimal {{ batas_impor }} per bulan): <strong>{{ sisa_kuota }}</strong>.
+  Kalau file yang diimport melebihi sisa kuota, seluruh file akan ditolak. Input manual dan Kasir Cepat tidak dibatasi.
+  <a href="{{ url_for('paket.index') }}" class="vi-link-aksi">Upgrade ke Pro</a> untuk tanpa batas.
+</div>
+{% endif %}
+
+<div class="card shadow-sm mb-3">
+  <div class="card-body">
+    <h6>Format File</h6>
+    <p class="mb-2">File harus berformat <code>.csv</code>, <code>.xlsx</code>, atau <code>.xls</code>, dengan kolom berikut:</p>
+    <ul>
+      <li><strong>tanggal</strong> (wajib) — format <code>YYYY-MM-DD</code> atau <code>DD-MM-YYYY</code></li>
+      <li><strong>nama_produk</strong> (wajib) — harus sama dengan nama produk yang sudah terdaftar di menu Produk</li>
+      <li><strong>qty</strong> (wajib) — jumlah unit, angka bulat lebih dari 0</li>
+      <li><strong>no_transaksi</strong> (opsional) — kode untuk mengelompokkan beberapa item jadi satu transaksi. Kalau kosong, item dengan tanggal yang sama dianggap satu transaksi.</li>
+      <li><strong>harga_satuan</strong> (opsional) — kalau kosong, dipakai harga jual produk saat ini.</li>
+    </ul>
+    <a href="{{ url_for('import_data.download_template') }}" class="vi-link-aksi">
+      Unduh Contoh Template CSV
+    </a>
+  </div>
+</div>
+
+<div class="card shadow-sm">
+  <div class="card-body">
+    <form method="post" action="{{ url_for('import_data.proses') }}" enctype="multipart/form-data">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="mb-3">
+        <label class="form-label">Pilih File</label>
+        <input type="file" name="file" class="form-control" accept=".csv,.xlsx,.xls" required>
+      </div>
+      <button type="submit" class="btn btn-primary" data-loading="Memproses...">Import Sekarang</button>
+      <a href="{{ url_for('transaksi.index') }}" class="btn btn-netral">Batal</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends "base.html" %} {% block title %}Login - VInsight{% endblock %} {%
+block content %}
+<div class="row justify-content-center">
+  <div class="col-md-5">
+    <div class="card vi-auth-card border-0 shadow-lg">
+      <div class="vi-auth-banner">
+        <img
+          src="{{ url_for('static', filename='img/logo-auth.png') }}"
+          alt="VInsight"
+          class="vi-logo-auth"
+        />
+      </div>
+      <div class="card-body p-4">
+        <p class="text-center text-muted mb-3">Masuk ke akun Anda</p>
+        <form method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="mb-3">
+            <label class="form-label">Email</label>
+            <input
+              type="email"
+              name="email"
+              class="form-control"
+              required
+              autofocus
+            />
+          </div>
+          <div class="mb-2">
+            <label class="form-label">Password</label>
+            <div class="input-group">
+              <input
+                type="password"
+                name="password"
+                id="loginPassword"
+                class="form-control"
+                required
+              />
+              <button
+                type="button"
+                class="btn btn-outline-secondary js-toggle-password"
+                data-target="loginPassword"
+                tabindex="-1"
+                aria-label="Tampilkan password"
+              >
+                <i class="bi bi-eye"></i>
+              </button>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary w-100">Login</button>
+        </form>
+        <p class="text-center mt-3 mb-0">
+          Belum punya akun?
+          <a href="{{ url_for('auth.register') }}">Daftar UMKM</a>
+        </p>
+        <a href="{{ url_for('root') }}" class="btn btn-outline-primary w-100 mt-3 fw-semibold">
+          Kembali ke beranda
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

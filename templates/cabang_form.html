@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Tambah Cabang - VInsight{% endblock %}
+{% block content %}
+<h3 class="mb-1">Tambah Cabang</h3>
+<p class="text-muted mb-4">
+  Cabang baru punya data sendiri (produk, transaksi, analisis) dan paket
+  sendiri. Cabang dibuat dengan paket <strong>Free</strong>; upgrade ke Pro
+  bisa dilakukan terpisah untuk tiap cabang.
+</p>
+
+<div class="card shadow-sm">
+  <div class="card-body">
+    <form method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="mb-3">
+        <label class="form-label">Nama Cabang / Toko</label>
+        <input type="text" name="nama_usaha" class="form-control"
+               value="{{ form.get('nama_usaha', '') }}"
+               placeholder="mis. {{ umkm.nama_usaha }} - Cabang Bekasi" required>
+      </div>
+      <div class="row">
+        <div class="col-md-6 mb-3">
+          <label class="form-label">Kategori</label>
+          <input type="text" name="kategori" class="form-control" value="{{ form.get('kategori', '') }}">
+        </div>
+        <div class="col-md-6 mb-3">
+          <label class="form-label">Margin Minimum (%)</label>
+          <input type="number" step="0.01" min="0" name="margin_minimum" class="form-control"
+                 value="{{ form.get('margin_minimum', '') }}">
+        </div>
+      </div>
+      <div class="form-check mb-3">
+        <input class="form-check-input" type="checkbox" name="salin_produk" value="1" id="salinProduk"
+               {{ 'checked' if form.get('salin_produk') == '1' else '' }}>
+        <label class="form-check-label" for="salinProduk">
+          Salin daftar produk dari <strong>{{ umkm.nama_usaha }}</strong>
+          <span class="text-muted small d-block">
+            Hanya produk (nama, kategori, harga, HPP), maksimal {{ batas_produk_free }} produk sesuai batas paket Free.
+            Transaksi tidak ikut disalin.
+          </span>
+        </label>
+      </div>
+      <button type="submit" class="btn btn-primary" data-loading="Membuat cabang...">Buat Cabang</button>
+      <a href="{{ url_for('dashboard.index') }}" class="btn btn-netral">Batal</a>
+    </form>
+  </div>
+</div>
+{% endblock %}
