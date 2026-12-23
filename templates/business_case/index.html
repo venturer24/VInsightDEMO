@@ -1,18 +1,12 @@
-<!doctype html>
-<html lang="id">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Simulasikan dampak harga, diskon, dan penjualan terhadap profit usaha.">
-  <title>Business Case Simulator · VInsight</title>
-  <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/logo-icon.png') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
-  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css" rel="stylesheet">
-  <style>
-    :root{--ink:#172b4d;--muted:#66758b;--line:#e4eaf2;--blue:#0756b5;--pale:#f4f7fb}
-    body{background:#f5f7fb;color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif}
-    .shell{max-width:1180px}.topbar{background:#073b78;color:white}
-    .brand{font-weight:800;letter-spacing:.12em}.eyebrow{font-size:.72rem;letter-spacing:.14em;font-weight:800;color:#8fb9ed}
+{% extends "base_public.html" %}
+{% block title %}Business Case Simulator · VInsight{% endblock %}
+
+{% block content %}
+<style>
+:root{--ink:var(--vi-ink);--muted:var(--vi-muted);--line:var(--vi-line);--blue:var(--vi-primary);--pale:var(--vi-surface-2);}
+.vi-business-case-page{color:var(--vi-text);}
+
+    .eyebrow{font-size:.72rem;letter-spacing:.14em;font-weight:800;color:#8fb9ed}
     .hero{background:linear-gradient(120deg,#073b78,#0756b5);color:#fff;border-radius:22px;padding:30px}
     .panel{background:white;border:1px solid var(--line);border-radius:18px;box-shadow:0 8px 26px rgba(25,55,90,.045)}
     .metric{background:var(--pale);border:1px solid var(--line);border-radius:14px;padding:16px;height:100%}
@@ -25,17 +19,14 @@
     .bar-fill.alt{background:#22a06b}.pill{background:#e9f3ff;color:#0756b5;border-radius:99px;padding:5px 10px;font-size:.75rem;font-weight:800}
     .foot{color:var(--muted);font-size:.8rem}
     @media(max-width:575px){.hero{padding:22px}.panel{border-radius:14px}}
-  </style>
-</head>
-<body>
-<header class="topbar py-3">
-  <div class="container shell d-flex align-items-center justify-content-between">
-    <div class="brand">VINSIGHT <span class="fw-normal opacity-75">/ BUSINESS CASE</span></div>
-    <a class="btn btn-sm btn-outline-light" href="/">Kembali ke VInsight</a>
+</style>
+
+<div class="vi-business-case-page">
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <div class="small fw-bold text-primary">VINSIGHT / BUSINESS CASE</div>
+    <a class="btn btn-sm btn-outline-secondary" href="/">Kembali ke VInsight</a>
   </div>
-</header>
-<main class="container shell py-4 py-lg-5">
-  <section class="hero mb-4 mb-lg-5">
+<section class="hero mb-4 mb-lg-5">
     <div class="eyebrow mb-2">BUSINESS INTELLIGENCE · INTERACTIVE DEMO</div>
     <div class="row align-items-end g-3">
       <div class="col-lg-8">
@@ -139,6 +130,5 @@
     </section>
   </div>
   <footer class="foot text-center py-4">VInsight · Business Case Simulator · Demo publik · Tidak menyimpan input</footer>
-</main>
-</body>
-</html>
+</div>
+{% endblock %}

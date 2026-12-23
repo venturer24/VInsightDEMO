@@ -133,7 +133,7 @@
 
   function addExtras(data){
     const target=messages.lastElementChild?.querySelector('.vi-ai-bubble'); if(!target) return;
-    if(data.fallback){ const f=document.createElement('div'); f.className='vi-ai-confidence'; f.innerHTML='<i class="bi bi-info-circle"></i> <strong>Mode ringkas (AI sedang tidak tersedia)</strong>'+(data.fallback_reason?'<br><small>Penyebab: '+esc(data.fallback_reason)+'</small>':''); target.insertBefore(f, target.firstChild); }
+    if(data.fallback){ const f=document.createElement('div'); f.className='vi-ai-confidence'; f.innerHTML='<i class="bi bi-info-circle"></i> <strong>Mode Ringkas</strong>'; target.insertBefore(f, target.firstChild); }
     if(data.grounding && data.grounding.numbers_verified===false){ const w=document.createElement('div'); w.className='vi-ai-confidence'; w.innerHTML='<i class="bi bi-exclamation-triangle"></i> Beberapa angka pada jawaban ini belum bisa dicocokkan dengan data Anda. Periksa kembali sebelum dipakai.'; target.appendChild(w); }
     if(data.confidence_note){ const n=document.createElement('div'); n.className='vi-ai-confidence'; n.textContent=data.confidence_note; target.appendChild(n); }
     if(Array.isArray(data.actionable_sources) && data.actionable_sources.length){

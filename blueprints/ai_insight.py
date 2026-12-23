@@ -2,7 +2,7 @@ from flask import Blueprint, current_app, jsonify, request, render_template, url
 from flask_login import current_user, login_required
 
 from ai.context_builder import build_ai_context
-from ai.assistant_service import ask_vinsight_ai, MAX_QUESTION_CHARS
+from ai.assistant_service import MAX_QUESTION_CHARS
 from ai.fallback import build_fallback_answer
 from extensions import db, limiter
 from sqlalchemy.exc import SQLAlchemyError
@@ -120,54 +120,20 @@ def chat():
             "error": f"Pertanyaan terlalu panjang. Maksimal {MAX_QUESTION_CHARS} karakter.",
         }), 400
 
-    # Kuota bulanan paket Free (Pro tanpa batas). Dicek sebelum memanggil AI;
-    # kuota baru dikurangi setelah AI benar-benar menjawab (lihat bawah).
-    boleh, sisa_kuota = bisa_tanya_ai(current_user.umkm)
-    if not boleh:
-        return jsonify({
-            "ok": False,
-            "kuota_habis": True,
-            "error": (
-                f"Kuota AI Insight paket Free sudah habis bulan ini "
-                f"(maksimal {BATAS_AI_INSIGHT_BULANAN_FREE} pertanyaan per bulan). "
-                "Upgrade ke Pro untuk pertanyaan tanpa batas."
-            ),
-        }), 403
-
     try:
         context_data = build_ai_context(current_user.umkm, days=days)
     except Exception as exc:
         # Data sendiri gagal dibaca: tidak ada yang bisa dijadikan fallback.
         return jsonify({"ok": False, "error": public_ai_error(exc)}), 502
 
-    ai_menjawab = False
-    try:
-        result = ask_vinsight_ai(current_user.umkm, question, days=days, history=history)
-        result["fallback"] = False
-        ai_menjawab = True
-    except Exception as exc:
-        # Jangan bocorkan credential, URL internal, atau stack trace ke browser;
-        # detail teknis hanya masuk log server.
-        current_app.logger.warning("AI gagal, memakai mode ringkas: %s: %s", type(exc).__name__, exc)
-        result = build_fallback_answer(context_data)
-        # Alasan singkat yang aman (tanpa URL/key) supaya UI bisa menampilkannya.
-        result["fallback_reason"] = public_ai_error(exc)
+    # Mode Ringkas lokal: tidak memanggil Langflow/Gemini.
+    # Jawaban dibangun langsung dari data UMKM yang sudah dibatasi konteksnya.
+    result = build_fallback_answer(context_data)
 
     # IDs have already been grounded against the active UMKM. Generate URLs
     # server-side so the LLM can never invent navigation targets.
     result["actionable_sources"] = build_actionable_sources(result, context_data, url_for)
     result["impact_context"] = context_data.get("efektivitas_promo", {})
-
-    # Hanya jawaban AI yang berhasil yang mengurangi kuota; mode ringkas
-    # (fallback) karena AI gagal tidak dihitung. Gagal mencatat tidak boleh
-    # menggagalkan jawaban yang sudah jadi.
-    if ai_menjawab:
-        try:
-            catat_ai_insight(db, current_user.umkm_id)
-            db.session.commit()
-        except SQLAlchemyError:
-            db.session.rollback()
-            current_app.logger.warning("Gagal mencatat pemakaian AI Insight", exc_info=True)
 
     return jsonify({
         "ok": True,
