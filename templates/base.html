@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="csrf-token" content="{{ csrf_token() }}" />
+    <meta name="csrf-token" content="{{ csrf_token() if csrf_token is defined else '' }}" />
     <title>{% block title %}VInsight{% endblock %}</title>
     <!-- VInsight favicon: uses the same logo shown in the navbar -->
     <link
@@ -281,6 +281,26 @@
         </div>
       </div>
     </nav>
+    {% else %}
+      {% if request.blueprint == 'business_case' %}
+      <nav class="navbar navbar-expand-lg navbar-dark navbar-vinsight"
+           style="background:#004AAD !important; background-color:#004AAD !important;">
+        <div class="container">
+          <a class="navbar-brand vi-logo-chip"
+             href="{{ url_for('business_case.index') }}">
+            <img
+              src="{{ url_for('static', filename='img/logo-icon.png') }}"
+              alt="VInsight"
+            />
+          </a>
+          <span class="navbar-text text-white fw-semibold">
+            <i class="bi bi-calculator"></i>
+            Business Case Simulator
+          </span>
+          <span class="badge bg-light text-primary">DEMO PUBLIK</span>
+        </div>
+      </nav>
+      {% endif %}
     {% endif %} {# --- Notifikasi bergaya popup (toast), melayang di pojok kanan
     atas ------- Dipisah dari layout utama supaya tidak mendorong konten turun,
     dan lebih terasa sebagai "info/saran" yang muncul sesaat, bukan bagian tetap
